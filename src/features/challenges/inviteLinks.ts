@@ -4,10 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { normalizeInviteCode } from '@/features/circles';
 
 /**
- * Página que recebe o link de convite de um desafio (site/desafio, publicada em gh-pages). Ela abre o
+ * Página que recebe o link de convite de um desafio (site/desafio, publicada em lumi.mawen.app). Ela abre o
  * app com lumi://desafio-convite?codigo=XXXX, ou leva ao download se o app não estiver instalado.
  */
-export const CHALLENGE_INVITE_PAGE = 'https://wensch.github.io/lumi/desafio/';
+export const CHALLENGE_INVITE_PAGE = 'https://lumi.mawen.app/desafio/';
 
 const PENDING_KEY = 'lumi.pendingChallengeInvite';
 
