@@ -40,6 +40,8 @@ export const en: TranslationSchema = {
     backToLogin: 'Back to sign in',
     alreadyHaveAccount: 'Already have an account?',
     signInWithYouVersion: 'Sign in with YouVersion',
+    termsNotice:
+      'By creating an account or signing in, you accept the Terms of Use and the Privacy Policy.',
     privacyLink: 'How we look after your data (privacy policy)',
     accountDeleted:
       'Your account was deleted and your data was erased. Thank you for walking with Lumi.',
@@ -200,7 +202,6 @@ export const en: TranslationSchema = {
   updates: {
     title: 'Updates',
     currentVersion: 'Version #{{build}}',
-    devVersion: 'Development version',
     check: 'Check for updates',
     checking: 'Checking…',
     upToDate: "You're on the latest version.",
@@ -801,6 +802,7 @@ export const en: TranslationSchema = {
     privacyHint:
       'How Lumi handles your data: what it stores, who it goes through and how to ask for deletion.',
     privacyPolicy: 'Privacy policy',
+    termsOfUse: 'Terms of use',
     privacyOpenError: "Couldn't open the page right now. Check your connection and try again.",
   },
   share: {

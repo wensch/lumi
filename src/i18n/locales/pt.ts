@@ -44,6 +44,8 @@ export const pt = {
     backToLogin: 'Voltar ao login',
     alreadyHaveAccount: 'Já tem conta?',
     signInWithYouVersion: 'Entrar com YouVersion',
+    termsNotice:
+      'Ao criar uma conta ou entrar, você aceita os Termos de Uso e a Política de Privacidade.',
     privacyLink: 'Como cuidamos dos seus dados (política de privacidade)',
     accountDeleted:
       'Sua conta foi excluída e os seus dados foram apagados. Obrigado por ter caminhado com o Lumi.',
@@ -203,7 +205,6 @@ export const pt = {
   updates: {
     title: 'Atualizações',
     currentVersion: 'Versão #{{build}}',
-    devVersion: 'Versão de desenvolvimento',
     check: 'Verificar atualizações',
     checking: 'Verificando…',
     upToDate: 'Você está na versão mais recente.',
@@ -808,6 +809,7 @@ export const pt = {
     privacyHint:
       'Como o Lumi trata os seus dados: o que guarda, com quem passa e como pedir a exclusão.',
     privacyPolicy: 'Política de privacidade',
+    termsOfUse: 'Termos de uso',
     privacyOpenError: 'Não foi possível abrir a página agora. Confira a conexão e tente de novo.',
   },
   share: {

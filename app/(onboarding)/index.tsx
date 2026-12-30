@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import type { AgeRange } from '@/lib/supabase';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
-import { openPrivacyPolicy } from '@/lib/privacy';
+import { openPrivacyPolicy } from '@/lib/legal';
 
 const AGE_RANGE_KEYS: Record<AgeRange, string> = {
   kid: 'ageKid',

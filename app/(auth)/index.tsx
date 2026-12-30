@@ -15,7 +15,7 @@ import { isValidEmail, translateAuthError, useAuth } from '@/features/auth';
 import { LumiMascot } from '@/features/lumi';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
-import { openPrivacyPolicy } from '@/lib/privacy';
+import { openPrivacyPolicy, openTermsOfUse } from '@/lib/legal';
 import { consumeAccountDeletedNotice } from '@/features/account';
 
 type Mode = 'sign_in' | 'sign_up';
@@ -288,6 +288,18 @@ export default function AuthScreen() {
               {t('auth.youVersionHint')}
             </Text>
           </Card>
+          {/* Vale para todas as formas de entrar: o link por e-mail e a YouVersion também criam conta. */}
+          <Text style={[theme.typography.caption, styles.subtitle]}>{t('auth.termsNotice')}</Text>
+          <Pressable
+            onPress={() => void openTermsOfUse(language)}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.privacyLink}
+          >
+            <Text style={[theme.typography.bodyStrong, styles.privacyLinkText]}>
+              {t('settings.termsOfUse')}
+            </Text>
+          </Pressable>
           <Pressable
             onPress={() => void openPrivacyPolicy(language)}
             accessibilityRole="link"

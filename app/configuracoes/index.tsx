@@ -3,12 +3,12 @@ import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } f
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Screen, ScreenHeader, Section } from '@/components';
-import { openPrivacyPolicy } from '@/lib/privacy';
+import { openPrivacyPolicy, openTermsOfUse } from '@/lib/legal';
 import { DeleteAccountPanel } from '@/features/account';
 import { useAuth } from '@/features/auth';
 import { VoicePicker } from '@/features/audio';
 import { useNotificationPreferences } from '@/features/settings';
-import { useAppUpdate } from '@/features/updates';
+import { CURRENT_BUILD, useAppUpdate } from '@/features/updates';
 import { hasNotificationPermission, requestNotificationPermission } from '@/features/notifications';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation, type LanguageCode } from '@/i18n';
@@ -244,7 +244,8 @@ export default function ConfiguracoesScreen() {
         </View>
       </Section>
 
-      {Platform.OS === 'android' ? <UpdatesSection /> : null}
+      {/* A versão da Play Store sai sem número de build: lá só a loja pode atualizar o app. */}
+      {Platform.OS === 'android' && CURRENT_BUILD > 0 ? <UpdatesSection /> : null}
 
       <Section label={t('settings.account')}>
         <Text style={styles.accountEmail}>
@@ -261,6 +262,15 @@ export default function ConfiguracoesScreen() {
           label={t('settings.privacyPolicy')}
           onPress={() => {
             void openPrivacyPolicy(language).then((opened) => {
+              if (!opened) Alert.alert(t('settings.privacyOpenError'));
+            });
+          }}
+        />
+        <Button
+          variant="secondary"
+          label={t('settings.termsOfUse')}
+          onPress={() => {
+            void openTermsOfUse(language).then((opened) => {
               if (!opened) Alert.alert(t('settings.privacyOpenError'));
             });
           }}
@@ -290,9 +300,7 @@ function UpdatesSection() {
   return (
     <Section label={t('updates.title')}>
       <Text style={theme.typography.bodyStrong}>
-        {currentBuild > 0
-          ? t('updates.currentVersion', { build: currentBuild })
-          : t('updates.devVersion')}
+        {t('updates.currentVersion', { build: currentBuild })}
       </Text>
       {statusText ? <Text style={styles.helperText}>{statusText}</Text> : null}
       {status === 'available' ? (
