@@ -61,7 +61,7 @@ falta de conhecimento religioso.
 4. Usuário inicia seu momento diário.
 5. Contato com passagem bíblica/conteúdo devocional simples.
 6. Reflexão curta.
-7. Pode registrar ou gerar uma oração orientada pela Bíblia.
+7. Pode registrar uma oração, escrita por ele mesmo.
 8. Conclui o momento.
 9. Feedback imediato: XP, streak, animação e reação do Lumi.
 10. App registra a constância e prepara o próximo retorno.
@@ -73,7 +73,7 @@ falta de conhecimento religioso.
 | Onboarding | Criar conta, preferências, horário desejado, faixa etária para personalização. |
 | Hoje | Tela principal com o momento diário e uma única ação: começar. |
 | Devocional | Experiência curta de leitura/reflexão baseada em Bíblia + conteúdo editorial. |
-| Oração | Registro de oração e/ou geração de oração orientada por Bíblia via IA. |
+| Oração | Registro de oração escrita pelo próprio usuário. **Decisão:** o app não gera orações por IA. |
 | Streak | Contabilização da sequência de dias com momento concluído. |
 | XP | Pontuação de constância e progressão, sem representar espiritualidade. |
 | Lumi | Reações, estados, humor, lembretes e pequenas animações. |
@@ -96,10 +96,12 @@ conhecimento bíblico ou qualidade da oração.
 Mecânica de retenção inspirada no Duolingo, mas quebrar a sequência **nunca**
 é tratado como falha moral. Deve sempre existir uma rota clara de retorno.
 
-### 7.3 "Graça" como mecânica — hipótese
-Possível mecânica futura de proteção/recuperação de sequência com o conceito
-de "Graça". Precisa ser validada antes de implementada — conceitos religiosos
-usados como mecânica de jogo exigem cuidado para não banalizar a fé.
+### 7.3 Folga (proteção de sequência)
+Decisão (out/2026): em vez de usar "Graça" — conceito religioso que não deve virar mecânica de
+jogo —, a proteção se chama **Folga**. A cada 7 dias seguidos a pessoa ganha 1 Folga (guarda até
+2). Se faltar exatamente um dia e tiver Folga, a sequência continua sozinha quando voltar, sem
+nenhum custo e sem culpa. Faltar mais de um dia reinicia a sequência (o recorde fica salvo) e o
+app mostra o caminho de volta. Implementada em `complete_devotional_session` (migration 00016).
 
 ## 8. LUMI — personagem principal
 
@@ -146,12 +148,15 @@ Normal, Feliz, Comemorando, Debochado, Desconfiado, Esperando, Com saudade,
 Surpreso, Pensativo, Com sono, Determinado, Orgulhoso, Triste.
 
 ### 8.7 Evolução
-Representa constância do usuário, não nível de espiritualidade.
+Representa constância do usuário, não nível de espiritualidade. O que foi desbloqueado nunca se
+perde, mesmo se a sequência quebrar. O Lumi pode usar um item de cada tipo (cabeça, rosto,
+pescoço, costas e brilho) ao mesmo tempo.
 - Dia 1: Lumi básico.
-- 7 dias: primeiro item cosmético.
-- 14–30 dias: novas personalizações.
-- 50 dias: animações/itens especiais.
-- 100+ dias: itens comemorativos e raros.
+- 7 dias: cachecol (primeiro item).
+- 14 dias: óculos e gravata-borboleta. 21 dias: gorro. 30 dias: coroa de flores e óculos escuros.
+- 50 dias: capa e asas — o Lumi ganha movimento (balança ou flutua), respeitando "reduzir movimento".
+- 100 dias: brilho dourado e coroa.
+- 200 dias: arco-íris. 1 ano: estrela.
 
 ## 9. Identidade visual
 
@@ -204,14 +209,13 @@ versão antes de definir traduções e armazenar/distribuir texto bíblico.
 
 ## 11. IA
 
-Recurso auxiliar para facilitar a interação do usuário com a Bíblia e a
-oração. **Não** é autoridade espiritual.
+Recurso auxiliar para facilitar a interação do usuário com a Bíblia. **Não** é
+autoridade espiritual. **Decisão: a IA não escreve orações** — a oração é do
+usuário (escrita por ele ou a sugestão editorial de cada devocional).
 
 ### 11.1 A IA pode
 - Encontrar passagens bíblicas relevantes para uma busca.
-- Gerar uma oração orientada por passagens e temas bíblicos.
 - Sugerir temas e livros bíblicos para leitura.
-- Ajudar a transformar um texto pessoal em oração, mantendo a base bíblica.
 - Ajudar a localizar conteúdos já existentes no acervo do produto.
 
 ### 11.2 A IA não pode
@@ -221,6 +225,7 @@ oração. **Não** é autoridade espiritual.
 - Afirmar que sabe a vontade de Deus para o usuário.
 - Incentivar algo que contradiga a Bíblia ou a política editorial do produto.
 - Substituir aconselhamento pastoral, profissional ou comunitário quando a situação exigir.
+- Gerar, escrever ou "melhorar" orações do usuário.
 
 ### 11.3 Guardrail principal
 Fluxo: **Bíblia / conteúdo editorial aprovado → recuperação de contexto → IA →
@@ -237,6 +242,46 @@ pedidos de oração, reações de apoio, momentos compartilhados, orar por algu�
 do círculo. **Regra:** nunca comparar pessoas como "mais espirituais" ou
 "melhores cristãos".
 
+**Primeira versão (Fase 3):** aba **Círculos**. Círculos pequenos e fechados (até 12 pessoas, até 5
+círculos por pessoa), entrada só por código de convite, sem feed público. Cada círculo mostra quem
+já fez o momento *hoje* (presença, sem número de sequência e sem ranking) e um total coletivo da
+semana; "Torcer" 💛 (um apoio por pessoa por dia); pedidos de oração de até 280 letras com "Orei
+por isso" 🙏 e "Gratidão" 💛 ao ser atendido. Moderação: o criador remove pessoas e apaga pedidos,
+qualquer membro denuncia, quem sai leva os próprios pedidos. Os dados só passam por funções do
+banco que conferem a participação no círculo (migration 00015).
+
+**Avisos (Bloco B):** quando alguém torce, ora por um pedido, marca gratidão ou compartilha um
+pedido, a pessoa afetada recebe um aviso: aparece em "Novidades" na aba Círculos (com selo na aba)
+e, se ela ativou, como notificação push (Firebase). O texto do pedido nunca vai na notificação.
+Cada pessoa liga ou desliga os avisos dos círculos, os lembretes e os recados de retorno em
+Configurações (migration 00018, edge function `notify-circle-events`, `docs/push-setup.md`).
+Fica para depois: fotos e comentários.
+
+**Planos de leitura (Fase 4):** sequências de devocionais já aprovados sobre um tema (6 a 30 dias).
+Um plano ativo por vez (os outros ficam em pausa com o progresso guardado) e um dia do plano por dia
+do calendário: o devocional da tela Hoje passa a ser o próximo dia do plano. Terminar um plano libera
+a conquista "Plano concluído". Planos não criam texto novo: reorganizam o conteúdo editorial aprovado.
+
+**Eventos (Fase 4):** Advento, Natal e Páscoa são planos de leitura especiais (mesma estrutura dos
+planos: um dia por dia, sem culpa se atrasar) que só aparecem na época, com um convite na tela Hoje
+até uma semana antes (três dias, no Natal). O Advento tem 24 dias (esperança, paz, alegria e amor); o
+Natal, 7; a Páscoa, 8 (do Domingo de Ramos ao Domingo de Páscoa). Cada evento tem devocionais próprios,
+que nunca entram no sorteio do dia, uma conquista ao terminar e itens do Lumi (coroa do Advento, gorro
+e estrela de Natal, lírio e amanhecer de Páscoa) que, como os outros, nunca se perdem. O texto segue os
+mesmos critérios do restante (sem culpa, nada falando em nome de Deus, "uma leitura possível"). Texto
+para revisão: `docs/devocionais-eventos.md`.
+
+**Áudio (Fase 4):** cada passo de leitura do devocional (versículo e textos) tem um botão "ouvir". A
+leitura usa a voz de texto-para-fala do aparelho (pt-BR ou en-US conforme o idioma do app), um pouco
+mais devagar que o normal, só uma leitura por vez e sem baixar nada. Não há gravação nem voz gerada
+por IA: o texto lido é sempre o conteúdo editorial aprovado. Se o aparelho não tiver voz no idioma, o
+app avisa como instalar. Narração profissional (arquivos de áudio) fica como evolução futura.
+
+**Desafios (Fase 4):** metas curtas com prazo (7 ou 30 dias), pessoais (até 3 ao mesmo tempo) ou do
+círculo (1 por vez). Medem constância, reflexões, torcidas e orações. No círculo a meta é somada
+(meta por pessoa × membros) e a tela mostra só o total, sem nomes, sem ranking e sem comparação. Se o
+prazo acaba, o tom é de recomeço, nunca de fracasso.
+
 ## 13. UX e navegação
 
 | Área | Função |
@@ -252,6 +297,11 @@ Persistentes, contextuais e bem-humoradas, sem culpa religiosa: lembrete no
 horário escolhido, lembrete alternativo se não concluir, mensagens variadas,
 condicionadas à sequência/comportamento, mensagens de retorno após ausência,
 possível ajuste futuro de intensidade/frequência.
+
+**Como está implementado (Fase 2):** a cada abertura do app a agenda é refeita a partir de
+agora: lembrete principal e alternativo de hoje (se ainda não concluiu) e de amanhã, e recados
+de retorno 2, 5 e 10 dias à frente, que só chegam se a pessoa não abrir o app antes. Depois do
+recado de 10 dias, silêncio até ela voltar — insistir diariamente em quem sumiu seria cobrança.
 
 ## 15. Direção técnica inicial
 

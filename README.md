@@ -4,8 +4,8 @@ Aplicativo de constância devocional cristã — hábito diário de oração e
 Bíblia, com o mascote Lumi (cordeiro). Contexto completo do produto em
 [docs/lumi-briefing.md](docs/lumi-briefing.md).
 
-> **Status:** Fase 1 (MVP) completa, exceto IA para oração — próxima etapa,
-> bloqueada por escolha de fornecedor de modelo. Onboarding, Hoje,
+> **Status:** Fase 1 (MVP) completa. O app não gera orações por IA (decisão de
+> produto): a oração é escrita pelo usuário. Onboarding, Hoje,
 > devocional (YouVersion + reflexão), streak/XP, conquistas, histórico, 5
 > estados do Lumi e lembretes locais já funcionam. Arte final do Lumi
 > pendente (produzida à parte).
@@ -17,7 +17,7 @@ Bíblia, com o mascote Lumi (cordeiro). Contexto completo do produto em
 
 - **Frontend:** React Native + Expo + TypeScript, navegação via
   [Expo Router](https://docs.expo.dev/router/introduction/) (file-based, 4
-  abas: Hoje / Bíblia / Lumi / Perfil).
+  abas: Hoje / Bíblia / Jornada / Círculos / Perfil; o Lumi e o guarda-roupa abrem pelo topo da Hoje).
 - **Backend:** Supabase (auth, Postgres, storage). Migrations em
   [supabase/migrations/](supabase/migrations/) — ver
   [supabase/README.md](supabase/README.md) para aplicar.
@@ -124,7 +124,8 @@ usadas — ficam para quando o conjunto de estados for expandido na Fase 2.
 `(auth)/index.tsx` tem login (email+senha), criação de conta e magic link
 num único formulário com toggle. `AuthProvider`
 (`src/features/auth/AuthProvider.tsx`) mantém a sessão via
-`supabase.auth`, persistida com AsyncStorage. O layout raiz redireciona
+`supabase.auth`, cifrada no SecureStore (`src/lib/supabase/sessionStorage.ts`).
+Os links de e-mail usam PKCE: só funcionam no aparelho que os pediu. O layout raiz redireciona
 automaticamente entre `(auth)` e `(tabs)` com base na sessão.
 
 Magic link e confirmação de email exigem a Redirect URL configurada no

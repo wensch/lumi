@@ -3,70 +3,41 @@ import * as Linking from 'expo-linking';
 import { supabase } from '@/lib/supabase';
 
 /**
- * Confirmação de signup, magic link e recuperação de senha (Supabase Auth)
- * redirecionam de volta pro app via deep link (emailRedirectTo/redirectTo
- * apontam pra AUTH_REDIRECT_URL). O client Supabase roda com
- * detectSessionInUrl: false (correto para mobile — não existe "URL do
- * browser" pra ele observar sozinho), então este hook captura o link
- * manualmente e estabelece a sessão via setSession. Os tokens vêm no
- * fragment da URL (#access_token=...&type=...), não na query string —
- * por isso o parsing manual em vez de Linking.parse().
+ * Confirmação de cadastro, magic link e recuperação de senha voltam para o app por deep link
+ * (`lumi://auth/callback?code=...`). O client roda com detectSessionInUrl: false (no celular não há
+ * "URL do navegador"), então este hook captura o link e troca o código pela sessão.
  *
- * O fragment também traz "type" (magiclink/signup/recovery). Extraído
- * aqui em vez de depender do evento PASSWORD_RECOVERY do onAuthStateChange
- * porque não há garantia documentada de que esse evento dispare quando a
- * sessão é setada manualmente via setSession (só é documentado para o
- * fluxo automático com detectSessionInUrl: true).
+ * Login com PKCE: o código só funciona junto do segredo guardado no aparelho que pediu o e-mail. Um link
+ * forjado, ou aberto em outro aparelho, não loga ninguém. Links com `access_token` na URL (formato
+ * antigo) são ignorados de propósito: aceitar um deles deixaria um link logar a pessoa na conta de outra.
+ *
+ * Na recuperação de senha, a troca dispara PASSWORD_RECOVERY no onAuthStateChange (ver AuthProvider).
  */
-function extractAuthParamsFromUrl(url: string) {
-  const fragment = url.split('#')[1] ?? url.split('?')[1];
-  if (!fragment) return null;
-
-  const params = new URLSearchParams(fragment);
-  const access_token = params.get('access_token');
-  const refresh_token = params.get('refresh_token');
-  const type = params.get('type');
-
-  if (!access_token || !refresh_token) return null;
-  return { access_token, refresh_token, type };
-}
-
-// No Android, o mesmo link pode chegar duas vezes (getInitialURL no cold
-// start + o listener 'url' quando a activity resume) — sem essa guarda,
-// cada entrega chama setSession de novo, dispara onAuthStateChange de
-// novo, gera novo objeto session e re-renderiza RootNavigation em
-// sequência rápida o bastante para estourar "Maximum update depth
-// exceeded" nos <Redirect> encadeados.
-let lastProcessedToken: string | null = null;
-
-async function handleIncomingUrl(url: string | null, onRecovery: () => void) {
-  if (!url) return;
-
-  const authParams = extractAuthParamsFromUrl(url);
-  if (!authParams) return;
-
-  const { access_token, refresh_token, type } = authParams;
-  if (access_token === lastProcessedToken) return;
-  lastProcessedToken = access_token;
-
-  await supabase.auth.setSession({ access_token, refresh_token });
-
-  if (type === 'recovery') {
-    onRecovery();
-  }
-}
-
 export const AUTH_REDIRECT_URL = Linking.createURL('auth/callback');
 
-export function useAuthDeepLink(onRecovery: () => void) {
+function extractAuthCode(url: string): string | null {
+  if (!url.startsWith(`${AUTH_REDIRECT_URL}?`)) return null;
+  const query = url.slice(AUTH_REDIRECT_URL.length + 1).split('#')[0];
+  return new URLSearchParams(query).get('code');
+}
+
+// No Android o mesmo link pode chegar duas vezes (getInitialURL ao abrir + o evento 'url' quando a
+// activity volta). O código vale uma vez só: a segunda troca falharia e poderia derrubar a primeira.
+let lastProcessedCode: string | null = null;
+
+async function handleIncomingUrl(url: string | null) {
+  const code = url ? extractAuthCode(url) : null;
+  if (!code || code === lastProcessedCode) return;
+  lastProcessedCode = code;
+
+  // Em erro (expirado, já usado, pedido em outro aparelho) a tela auth/callback oferece voltar ao login.
+  await supabase.auth.exchangeCodeForSession(code).catch(() => {});
+}
+
+export function useAuthDeepLink() {
   useEffect(() => {
-    Linking.getInitialURL().then((url) => handleIncomingUrl(url, onRecovery));
-
-    const subscription = Linking.addEventListener('url', ({ url }) => {
-      handleIncomingUrl(url, onRecovery);
-    });
-
+    Linking.getInitialURL().then(handleIncomingUrl, () => {});
+    const subscription = Linking.addEventListener('url', ({ url }) => void handleIncomingUrl(url));
     return () => subscription.remove();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onRecovery é setIsPasswordRecovery(true), estável por vir de useState
   }, []);
 }

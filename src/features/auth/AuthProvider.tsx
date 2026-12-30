@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { cancelDailyReminder } from '@/features/notifications/scheduleDailyReminder';
+import { unregisterPushToken } from '@/features/notifications/pushToken';
+import { takePendingInvite } from '@/features/circles/inviteLinks';
 import { AUTH_REDIRECT_URL, useAuthDeepLink } from './useAuthDeepLink';
 
 type AuthContextValue = {
@@ -26,16 +29,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
-  useAuthDeepLink(() => setIsPasswordRecovery(true));
+  useAuthDeepLink();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      // Falha ao ler a sessão guardada (armazenamento): segue como deslogado em vez de travar na abertura.
+      .catch(() => {})
+      .finally(() => setLoading(false));
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // Sobe junto com a sessão: senão o app navegaria para as abas antes de pedir a senha nova.
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
       setSession(nextSession);
+      // Sessão expirada ou revogada também encerra a conta neste aparelho: lembretes locais não ficam.
+      if (event === 'SIGNED_OUT') cancelDailyReminder().catch(() => {});
     });
 
     return () => subscription.subscription.unsubscribe();
@@ -61,6 +70,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // se o login já tivesse funcionado, e o usuário ficava sem saber
         // que precisava confirmar o email antes de entrar.
         const needsEmailConfirmation = !error && !data.session && !!data.user;
+        // Com a proteção contra enumeração de emails, cadastrar um email que já existe
+        // "dá certo" sem erro, mas volta um usuário sem identidades (e nenhum email é enviado).
+        if (!error && data.user && data.user.identities?.length === 0) {
+          return { error: 'User already registered', needsEmailConfirmation: false };
+        }
         return { error: error?.message ?? null, needsEmailConfirmation };
       },
       signInWithMagicLink: async (email) => {
@@ -84,7 +98,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: error?.message ?? null };
       },
       signOut: async () => {
-        await supabase.auth.signOut();
+        // Os lembretes ficam agendados no aparelho, não na conta: sem isso continuariam
+        // chegando depois de sair (e outra conta herdaria o horário da anterior).
+        // A limpeza tem no máximo 3 s: com rede ruim o "Sair" não pode parecer travado.
+        const cleanup = (async () => {
+          await cancelDailyReminder().catch(() => {});
+          // Precisa da sessão ainda ativa: depois do signOut o servidor não saberia de quem é o token.
+          await unregisterPushToken();
+          // Um convite pendente é da pessoa que abriu o link, não da próxima conta do aparelho.
+          await takePendingInvite().catch(() => {});
+        })();
+        await Promise.race([cleanup, new Promise((resolve) => setTimeout(resolve, 3000))]);
+        setIsPasswordRecovery(false);
+        // Só neste aparelho: o padrão ('global') também deslogaria a pessoa dos outros aparelhos.
+        await supabase.auth.signOut({ scope: 'local' });
       },
     }),
     [session, loading, isPasswordRecovery],

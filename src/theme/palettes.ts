@@ -4,7 +4,7 @@
  * cada uma com sua própria fonte de identidade.
  */
 
-export type PaletteName = 'recorte' | 'trilha' | 'aurora';
+export type PaletteName = 'recorte' | 'trilha' | 'aurora' | 'noite';
 
 export type Palette = {
   name: PaletteName;
@@ -16,7 +16,13 @@ export type Palette = {
   blue: string;
   pink: string;
   muted: string;
+  /** Cor de erro (texto/borda de campo): vermelho com contraste suficiente em cada paleta. */
+  danger: string;
   white: string;
+  /** Cor das sombras duras (offset). Nas paletas claras é a própria `ink`. */
+  shadow: string;
+  /** Paleta escura: muda o estilo da barra de status. */
+  isDark: boolean;
   fontFamily: 'bricolage' | 'nunito' | 'baloo';
 };
 
@@ -31,7 +37,10 @@ export const palettes: Record<PaletteName, Palette> = {
     blue: '#A9BEFF',
     pink: '#FFC1D6',
     muted: '#6B6860',
+    danger: '#B3261E',
     white: '#FFFFFF',
+    shadow: '#2A2A2E',
+    isDark: false,
     fontFamily: 'bricolage',
   },
   trilha: {
@@ -43,8 +52,11 @@ export const palettes: Record<PaletteName, Palette> = {
     yellow: '#FFE7A0',
     blue: '#B5CEFF',
     pink: '#FFCDBE',
-    muted: '#62806D',
+    muted: '#4F6B5A',
+    danger: '#B3261E',
     white: '#FFFFFF',
+    shadow: '#264A35',
+    isDark: false,
     fontFamily: 'nunito',
   },
   aurora: {
@@ -56,9 +68,34 @@ export const palettes: Record<PaletteName, Palette> = {
     yellow: '#FFE0A3',
     blue: '#CFCCFF',
     pink: '#F9C5D8',
-    muted: '#8F7360',
+    muted: '#7A5E4B',
+    danger: '#B3261E',
     white: '#FFFFFF',
+    shadow: '#5A3A28',
+    isDark: false,
     fontFamily: 'baloo',
+  },
+  /**
+   * Modo escuro. `ink` vira o creme (texto e contornos), `white` vira a
+   * superfície dos cards e os "pastéis" viram versões profundas dos mesmos
+   * tons — assim todo texto continua em `ink` com contraste alto, sem
+   * precisar de uma cor de texto diferente por fundo.
+   */
+  noite: {
+    name: 'noite',
+    label: 'Noite',
+    ink: '#EDE8DA',
+    bg: '#17171C',
+    green: '#286C49',
+    yellow: '#54457F',
+    blue: '#3A52A0',
+    pink: '#8A3A5C',
+    muted: '#A29E92',
+    danger: '#FF8A80',
+    white: '#24242B',
+    shadow: '#0A0A0D',
+    isDark: true,
+    fontFamily: 'bricolage',
   },
 };
 

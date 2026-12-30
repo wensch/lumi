@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+} from 'react-native';
 import { router } from 'expo-router';
 import { useYVAuth } from '@youversion/platform-react-native-expo-core';
-import { Button, Card, ScreenContainer, TextField } from '@/components';
+import { Button, Card, FadeIn, ScreenContainer, TextField } from '@/components';
 import { isValidEmail, translateAuthError, useAuth } from '@/features/auth';
 import { LumiMascot } from '@/features/lumi';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
+import { openPrivacyPolicy, openTermsOfUse } from '@/lib/legal';
+import { consumeAccountDeletedNotice } from '@/features/account';
 
 type Mode = 'sign_in' | 'sign_up';
 type Method = 'password' | 'magic_link';
@@ -14,7 +24,7 @@ type Method = 'password' | 'magic_link';
 export default function AuthScreen() {
   const theme = useTheme();
   const styles = getStyles(theme);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { signInWithPassword, signUpWithPassword, signInWithMagicLink } = useAuth();
   const {
     signIn: signInWithYouVersion,
@@ -31,13 +41,21 @@ export default function AuthScreen() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(false);
+  useEffect(() => {
+    void consumeAccountDeletedNotice().then(setAccountDeleted);
+  }, []);
   const [youVersionError, setYouVersionError] = useState<string | null>(null);
   const bridgedYvUserId = useRef<string | null>(null);
+  // O SDK do YouVersion restaura a sessão dele ao abrir; só continua para o login do Lumi (e-mail) se a
+  // pessoa tocou no botão, senão abrir a tela mandaria um link por e-mail sem ninguém pedir.
+  const youVersionFlowStarted = useRef(false);
 
   const handleYouVersionSignIn = async () => {
     setYouVersionError(null);
     setError(null);
     setSubmitting(true);
+    youVersionFlowStarted.current = true;
     try {
       await signInWithYouVersion();
       // userInfo só fica disponível no estado do hook depois que signIn()
@@ -45,11 +63,16 @@ export default function AuthScreen() {
       // no useEffect abaixo, reagindo a yvAuthenticated/yvUserInfo.
     } catch {
       setYouVersionError(t('auth.youVersionError'));
+    } finally {
+      // Cancelar a janela do YouVersion não lança erro nem muda o estado do SDK: sem isto os botões
+      // ficariam desabilitados até fechar o app.
       setSubmitting(false);
     }
   };
 
   useEffect(() => {
+    if (!youVersionFlowStarted.current) return;
+
     if (yvAuthError) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza com erro reportado pelo SDK YouVersion (sistema externo)
       setYouVersionError(t('auth.youVersionError'));
@@ -67,13 +90,17 @@ export default function AuthScreen() {
 
     // Evita repetir a ponte pro Supabase toda vez que o hook re-renderiza
     // com o mesmo usuário já autenticado.
-    if (bridgedYvUserId.current === yvUserInfo.id) return;
-    bridgedYvUserId.current = yvUserInfo.id ?? yvUserInfo.email;
+    // Mesma chave nos dois lados (o id da YouVersion é opcional: sem ele vale o e-mail).
+    const bridgeKey = yvUserInfo.id ?? yvUserInfo.email ?? null;
+    if (bridgedYvUserId.current === bridgeKey) return;
+    bridgedYvUserId.current = bridgeKey;
 
     (async () => {
       const { error: authError } = await signInWithMagicLink(yvUserInfo.email as string);
       setSubmitting(false);
       if (authError) {
+        // Libera a ponte para uma nova tentativa.
+        bridgedYvUserId.current = null;
         setError(translateAuthError(authError, t));
         return;
       }
@@ -148,13 +175,32 @@ export default function AuthScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.mascotWrapper}>
-            <LumiMascot mood="normal" size={120} />
-          </View>
-          <Text style={theme.typography.title}>{t('auth.welcomeTitle')}</Text>
-          <Text style={[theme.typography.body, styles.subtitle]}>
-            {mode === 'sign_in' ? t('auth.signInSubtitle') : t('auth.signUpSubtitle')}
-          </Text>
+          <FadeIn rise={16}>
+            <View style={styles.mascotWrapper}>
+              <View style={styles.mascotBackdrop} />
+              <LumiMascot mood="normal" size={190} />
+            </View>
+          </FadeIn>
+          <FadeIn delay={80} style={styles.titleBlock}>
+            <Text style={[theme.typography.title, styles.centeredText]}>
+              {t('auth.welcomeTitle')}
+            </Text>
+            <Text style={[theme.typography.body, styles.subtitle]}>
+              {mode === 'sign_in' ? t('auth.signInSubtitle') : t('auth.signUpSubtitle')}
+            </Text>
+          </FadeIn>
+
+          {accountDeleted ? (
+            <Card style={styles.card}>
+              <Text
+                style={theme.typography.bodyStrong}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+              >
+                {t('auth.accountDeleted')}
+              </Text>
+            </Card>
+          ) : null}
 
           <Card style={styles.card}>
             <TextField
@@ -168,7 +214,7 @@ export default function AuthScreen() {
             {method === 'password' ? (
               <TextField
                 label={t('common.password')}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 secureTextEntry
                 value={password}
                 onChangeText={setPassword}
@@ -242,6 +288,28 @@ export default function AuthScreen() {
               {t('auth.youVersionHint')}
             </Text>
           </Card>
+          {/* Vale para todas as formas de entrar: o link por e-mail e a YouVersion também criam conta. */}
+          <Text style={[theme.typography.caption, styles.subtitle]}>{t('auth.termsNotice')}</Text>
+          <Pressable
+            onPress={() => void openTermsOfUse(language)}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.privacyLink}
+          >
+            <Text style={[theme.typography.bodyStrong, styles.privacyLinkText]}>
+              {t('settings.termsOfUse')}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void openPrivacyPolicy(language)}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.privacyLink}
+          >
+            <Text style={[theme.typography.bodyStrong, styles.privacyLinkText]}>
+              {t('auth.privacyLink')}
+            </Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenContainer>
@@ -256,6 +324,16 @@ const getStyles = (theme: Theme) =>
     flex: {
       flex: 1,
     },
+    privacyLink: {
+      alignSelf: 'center',
+      minHeight: 44,
+      justifyContent: 'center',
+    },
+    privacyLinkText: {
+      color: theme.colors.ink,
+      textAlign: 'center',
+      textDecorationLine: 'underline',
+    },
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
@@ -263,7 +341,29 @@ const getStyles = (theme: Theme) =>
       gap: theme.spacing.md,
     },
     mascotWrapper: {
+      alignSelf: 'center',
+      width: 190,
+      height: 190,
       alignItems: 'center',
+      justifyContent: 'flex-end',
+    },
+    // Disco amarelo atrás do Lumi (mesmo recurso da tela Hoje): dá destaque ao mascote.
+    mascotBackdrop: {
+      position: 'absolute',
+      bottom: 4,
+      width: 168,
+      height: 168,
+      borderRadius: 84,
+      backgroundColor: theme.colors.yellow,
+      borderWidth: 2.5,
+      borderColor: theme.colors.ink,
+      ...theme.shadow.card,
+    },
+    titleBlock: {
+      gap: theme.spacing.xs,
+    },
+    centeredText: {
+      textAlign: 'center',
     },
     subtitle: {
       color: theme.colors.muted,
@@ -275,7 +375,7 @@ const getStyles = (theme: Theme) =>
     },
     errorText: {
       ...theme.typography.caption,
-      color: '#E05252',
+      color: theme.colors.danger,
     },
     successText: {
       ...theme.typography.caption,

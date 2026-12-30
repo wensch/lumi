@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme, type Theme } from '@/theme';
+import { useTranslation } from '@/i18n';
+import { LumiIcon } from './LumiIcon';
 
 type StreakBadgeProps = {
   days: number;
@@ -9,12 +11,18 @@ type StreakBadgeProps = {
 export function StreakBadge({ days }: StreakBadgeProps) {
   const theme = useTheme();
   const styles = getStyles(theme);
+  const { t } = useTranslation();
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.icon}>🔥</Text>
+    // O leitor de tela lê "{n} dias" e ignora o fogo decorativo.
+    <View
+      style={styles.container}
+      accessible
+      accessibilityLabel={`${days} ${t(days === 1 ? 'home.day' : 'home.days')}`}
+    >
+      <LumiIcon name="🔥" size={18} />
       <Text style={styles.value}>
-        {days} {days === 1 ? 'dia' : 'dias'}
+        {days} {t(days === 1 ? 'home.day' : 'home.days')}
       </Text>
     </View>
   );
@@ -34,9 +42,6 @@ const getStyles = (theme: Theme) =>
       paddingHorizontal: 14,
       alignSelf: 'flex-start',
       ...theme.shadow.chip,
-    },
-    icon: {
-      fontSize: 16,
     },
     value: {
       ...theme.typography.bodyStrong,

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { Button, Card, Screen, TextField } from '@/components';
@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import type { AgeRange } from '@/lib/supabase';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
+import { openPrivacyPolicy } from '@/lib/legal';
 
 const AGE_RANGE_KEYS: Record<AgeRange, string> = {
   kid: 'ageKid',
@@ -18,15 +19,18 @@ const AGE_RANGE_KEYS: Record<AgeRange, string> = {
   senior: 'ageSenior',
 };
 
-const STEPS = ['name', 'age', 'time'] as const;
-type Step = (typeof STEPS)[number];
+type Step = 'name' | 'age' | 'consent' | 'time';
+
+/** Versão do texto de consentimento dos pais (guardada junto com o registro). */
+const CONSENT_VERSION = '2026-11';
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export default function OnboardingScreen() {
   const theme = useTheme();
   const styles = getStyles(theme);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { session } = useAuth();
-  const { refetch } = useProfile();
+  const { refetch, markOnboardingCompleted } = useProfile();
 
   const ageRanges = (Object.keys(AGE_RANGE_KEYS) as AgeRange[]).map((value) => ({
     value,
@@ -34,9 +38,15 @@ export default function OnboardingScreen() {
   }));
 
   const [stepIndex, setStepIndex] = useState(0);
-  const step: Step = STEPS[stepIndex];
   const [displayName, setDisplayName] = useState('');
   const [ageRange, setAgeRange] = useState<AgeRange | null>(null);
+  // Criança: um dos pais ou responsável precisa consentir antes de terminar o cadastro (LGPD, art. 14).
+  const steps: Step[] =
+    ageRange === 'kid' ? ['name', 'age', 'consent', 'time'] : ['name', 'age', 'time'];
+  const step: Step = steps[stepIndex];
+  const [guardianName, setGuardianName] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
+  const [consentChecked, setConsentChecked] = useState(false);
   const [preferredTime, setPreferredTime] = useState(new Date(2000, 0, 1, 8, 0));
   const [showPicker, setShowPicker] = useState(Platform.OS === 'ios');
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +68,22 @@ export default function OnboardingScreen() {
         return;
       }
       setStepIndex(stepIndex + 1);
+      return;
+    }
+    if (step === 'consent') {
+      if (guardianName.trim().length < 2) {
+        setError(t('onboarding.guardianNameRequired'));
+        return;
+      }
+      if (!EMAIL_PATTERN.test(guardianEmail.trim())) {
+        setError(t('onboarding.guardianEmailInvalid'));
+        return;
+      }
+      if (!consentChecked) {
+        setError(t('onboarding.consentCheckRequired'));
+        return;
+      }
+      setStepIndex(stepIndex + 1);
     }
   };
 
@@ -65,6 +91,19 @@ export default function OnboardingScreen() {
     setError(null);
     setStepIndex(Math.max(0, stepIndex - 1));
   };
+
+  // Botão voltar do Android: volta uma etapa em vez de sair do app.
+  useEffect(() => {
+    if (stepIndex === 0) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      // Durante o envio o voltar não faz nada (o botão da tela também fica desabilitado).
+      if (submitting) return true;
+      setError(null);
+      setStepIndex((current) => Math.max(0, current - 1));
+      return true;
+    });
+    return () => subscription.remove();
+  }, [stepIndex, submitting]);
 
   const finish = async () => {
     if (!session || !ageRange) return;
@@ -75,32 +114,54 @@ export default function OnboardingScreen() {
       preferredTime.getMinutes(),
     ).padStart(2, '0')}:00`;
 
-    const { error: onboardingError } = await supabase.rpc('complete_onboarding', {
-      p_display_name: displayName.trim(),
-      p_age_range: ageRange,
-      p_preferred_time: timeString,
-    });
+    try {
+      if (ageRange === 'kid') {
+        const { error: consentError } = await supabase.rpc('record_parental_consent', {
+          p_guardian_name: guardianName.trim(),
+          p_guardian_email: guardianEmail.trim(),
+          p_version: CONSENT_VERSION,
+        });
+        if (consentError) {
+          setError(t('onboarding.consentFailed'));
+          return;
+        }
+      }
+      const { error: onboardingError } = await supabase.rpc('complete_onboarding', {
+        p_display_name: displayName.trim(),
+        p_age_range: ageRange,
+        p_preferred_time: timeString,
+      });
 
-    if (onboardingError) {
-      setError(onboardingError.message);
+      if (onboardingError) {
+        setError(t('errors.onboardingFailed'));
+        return;
+      }
+
+      // Lembrete é um extra: se a permissão falhar ou for negada, o onboarding já valeu.
+      try {
+        const granted = await requestNotificationPermission();
+        if (granted) {
+          await scheduleDailyReminder(timeString);
+        }
+      } catch {
+        // segue sem lembrete; dá para ligar depois em Configurações
+      }
+
+      // O servidor já confirmou: não depende da releitura (que pode falhar sem rede) para seguir.
+      markOnboardingCompleted();
+      await refetch();
+      router.replace('/(tabs)');
+    } catch {
+      setError(t('errors.onboardingFailed'));
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    const granted = await requestNotificationPermission();
-    if (granted) {
-      await scheduleDailyReminder(timeString);
-    }
-
-    await refetch();
-    setSubmitting(false);
-    router.replace('/(tabs)');
   };
 
   return (
     <Screen centered contentContainerStyle={styles.content}>
       <View style={styles.progress}>
-        {STEPS.map((s, index) => (
+        {steps.map((s, index) => (
           <View
             key={s}
             style={[styles.progressDot, index <= stepIndex && styles.progressDotActive]}
@@ -118,6 +179,7 @@ export default function OnboardingScreen() {
               value={displayName}
               onChangeText={setDisplayName}
               autoCapitalize="words"
+              maxLength={100}
             />
           </>
         ) : null}
@@ -139,6 +201,57 @@ export default function OnboardingScreen() {
           </>
         ) : null}
 
+        {step === 'consent' ? (
+          <>
+            <Text style={theme.typography.heading}>{t('onboarding.consentTitle')}</Text>
+            <Text style={styles.helperText}>{t('onboarding.consentBody')}</Text>
+            <TextField
+              label={t('onboarding.guardianName')}
+              value={guardianName}
+              onChangeText={(value) => {
+                setGuardianName(value);
+                setError(null);
+              }}
+              autoCapitalize="words"
+              maxLength={100}
+            />
+            <TextField
+              label={t('onboarding.guardianEmail')}
+              value={guardianEmail}
+              onChangeText={(value) => {
+                setGuardianEmail(value);
+                setError(null);
+              }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={200}
+            />
+            <Pressable
+              style={styles.consentRow}
+              onPress={() => {
+                setConsentChecked((value) => !value);
+                setError(null);
+              }}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: consentChecked }}
+              accessibilityLabel={t('onboarding.consentCheck')}
+            >
+              <View importantForAccessibility="no-hide-descendants" pointerEvents="none">
+                <Switch value={consentChecked} />
+              </View>
+              <Text style={[theme.typography.body, styles.consentText]}>
+                {t('onboarding.consentCheck')}
+              </Text>
+            </Pressable>
+            <Button
+              variant="ghost"
+              label={t('settings.privacyPolicy')}
+              onPress={() => void openPrivacyPolicy(language)}
+            />
+          </>
+        ) : null}
+
         {step === 'time' ? (
           <>
             <Text style={theme.typography.heading}>{t('onboarding.timeQuestion')}</Text>
@@ -155,11 +268,12 @@ export default function OnboardingScreen() {
                 value={preferredTime}
                 mode="time"
                 display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(_event, selectedDate) => {
+                onChange={(event, selectedDate) => {
                   if (Platform.OS === 'android') {
                     setShowPicker(false);
                   }
-                  if (selectedDate) {
+                  // 'dismissed' (Cancelar) também traz a data original: só vale se confirmou.
+                  if (event.type === 'set' && selectedDate) {
                     setPreferredTime(selectedDate);
                   }
                 }}
@@ -168,7 +282,11 @@ export default function OnboardingScreen() {
           </>
         ) : null}
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? (
+          <Text style={styles.errorText} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
 
         <Button
           label={step === 'time' ? t('onboarding.finish') : t('onboarding.continue')}
@@ -218,11 +336,20 @@ const getStyles = (theme: Theme) =>
       ...theme.typography.body,
       color: theme.colors.muted,
     },
+    consentRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 44,
+      gap: theme.spacing.sm,
+    },
+    consentText: {
+      flex: 1,
+    },
     optionsGrid: {
       gap: theme.spacing.sm,
     },
     errorText: {
       ...theme.typography.caption,
-      color: '#E05252',
+      color: theme.colors.danger,
     },
   });

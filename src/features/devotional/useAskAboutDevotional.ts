@@ -1,5 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { getCurrentLanguage, translate } from '@/i18n';
 
 /**
  * Pergunta sobre o texto bíblico/devocional do dia, respondida por IA
@@ -11,12 +13,15 @@ export function useAskAboutDevotional(devotionalSessionId: string | null) {
   const [asking, setAsking] = useState(false);
   const [answer, setAnswer] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Cada pergunta tem um número; se a pessoa fecha/troca de passo antes da resposta, ela é descartada.
+  const requestRef = useRef(0);
 
   const ask = useCallback(
     async (question: string) => {
       const trimmed = question.trim();
       if (!trimmed || !devotionalSessionId) return;
 
+      const requestId = ++requestRef.current;
       setAsking(true);
       setError(null);
       setAnswer(null);
@@ -24,14 +29,32 @@ export function useAskAboutDevotional(devotionalSessionId: string | null) {
       const { data, error: fnError } = await supabase.functions.invoke<{
         answer?: string;
         error?: string;
+        code?: string;
       }>('ask-about-devotional', {
-        body: { question: trimmed, devotional_session_id: devotionalSessionId },
+        body: {
+          question: trimmed,
+          devotional_session_id: devotionalSessionId,
+          language: getCurrentLanguage(),
+        },
       });
 
+      if (requestId !== requestRef.current) return;
       setAsking(false);
 
       if (fnError || !data?.answer) {
-        setError(data?.error ?? 'Não foi possível responder agora.');
+        // Em respostas não-2xx o invoke devolve só o erro; a mensagem do backend
+        // (ex.: "muitos pedidos agora") vem no corpo da resposta.
+        let body: { error?: string; code?: string } | undefined = data ?? undefined;
+        if (!body && fnError instanceof FunctionsHttpError) {
+          body = await fnError.context.json().catch(() => undefined);
+        }
+        if (requestId !== requestRef.current) return;
+        // Os códigos têm texto traduzido no app; a mensagem crua do servidor é só português.
+        const byCode: Record<string, string> = {
+          daily_limit: translate('errors.askDailyLimit'),
+          busy: translate('errors.askBusy'),
+        };
+        setError((body?.code && byCode[body.code]) || translate('errors.askFailed'));
         return;
       }
 
@@ -41,6 +64,8 @@ export function useAskAboutDevotional(devotionalSessionId: string | null) {
   );
 
   const reset = useCallback(() => {
+    requestRef.current += 1;
+    setAsking(false);
     setAnswer(null);
     setError(null);
   }, []);

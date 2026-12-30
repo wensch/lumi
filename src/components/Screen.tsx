@@ -1,5 +1,16 @@
-import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { useImperativeHandle, type Ref } from 'react';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewProps,
+  type ViewProps,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FadeIn } from './FadeIn';
 import { ScreenContainer } from './ScreenContainer';
+import { useScrollFocusedInput } from './useScrollFocusedInput';
 import { useTheme, type Theme } from '@/theme';
 
 type ScreenProps = ViewProps & {
@@ -8,6 +19,8 @@ type ScreenProps = ViewProps & {
   /** Centraliza o conteúdo verticalmente — para telas curtas de estado único (loading, erro, sucesso). */
   centered?: boolean;
   contentContainerStyle?: ScrollViewProps['contentContainerStyle'];
+  /** Ref do ScrollView interno, para telas que precisam rolar até um ponto (ex.: versículo achado). */
+  scrollRef?: Ref<ScrollView>;
 };
 
 /**
@@ -22,43 +35,61 @@ export function Screen({
   centered = false,
   style,
   contentContainerStyle,
+  scrollRef,
   children,
   ...rest
 }: ScreenProps) {
   const theme = useTheme();
   const styles = getStyles(theme);
+  const insets = useSafeAreaInsets();
+  const { ref: innerRef, onScroll } = useScrollFocusedInput();
+  // Repassa o ScrollView interno ao ref externo (se houver) sem perder o uso interno.
+  useImperativeHandle(scrollRef, () => innerRef.current as ScrollView);
 
   if (!scroll) {
     return (
       <ScreenContainer>
-        <View style={[styles.content, centered && styles.centered, style]} {...rest}>
-          {children}
-        </View>
+        <FadeIn rise={0} style={styles.fill}>
+          <View style={[styles.content, centered && styles.centered, style]} {...rest}>
+            {children}
+          </View>
+        </FadeIn>
       </ScreenContainer>
     );
   }
 
   return (
     <ScreenContainer>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          styles.scrollContent,
-          centered && styles.centered,
-          contentContainerStyle,
-        ]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <FadeIn rise={0} style={styles.fill}>
+          <ScrollView
+            ref={innerRef}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            style={styles.scrollView}
+            contentContainerStyle={[
+              styles.content,
+              styles.scrollContent,
+              { paddingBottom: 130 + insets.bottom },
+              centered && styles.centered,
+              contentContainerStyle,
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        </FadeIn>
+      </KeyboardAvoidingView>
     </ScreenContainer>
   );
 }
 
 const getStyles = (theme: Theme) =>
   StyleSheet.create({
+    fill: {
+      flex: 1,
+    },
     scrollView: {
       flex: 1,
     },
