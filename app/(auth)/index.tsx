@@ -149,6 +149,12 @@ export default function AuthScreen() {
         return;
       }
 
+      // Só no cadastro: quem já tem conta com senha menor continua entrando.
+      if (password.length < 8) {
+        setError(t('auth.errorPasswordTooShort'));
+        return;
+      }
+
       const { error: authError, needsEmailConfirmation: shouldConfirm } = await signUpWithPassword(
         email.trim(),
         password,

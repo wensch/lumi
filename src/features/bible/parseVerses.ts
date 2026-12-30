@@ -49,7 +49,7 @@ function decodeEntities(text: string): string {
       return String.fromCodePoint(parseInt(code.slice(2), 16));
     }
     if (code.startsWith('#')) return String.fromCodePoint(parseInt(code.slice(1), 10));
-    return ENTITIES[code.toLowerCase()] ?? match;
+    return ENTITIES[code] ?? ENTITIES[code.toLowerCase()] ?? match;
   });
 }
 

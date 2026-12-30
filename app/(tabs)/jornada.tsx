@@ -6,11 +6,12 @@ import {
   Card,
   FadeIn,
   IconBadge,
-  LumiIcon,
   ProgressBar,
   Screen,
   ScreenHeader,
   Skeleton,
+  UiIcon,
+  type UiIconName,
 } from '@/components';
 import {
   daysLeft,
@@ -32,8 +33,8 @@ export default function JornadaScreen() {
   const { t } = useTranslation();
   // Veio de um link de convite de desafio: abre a lista de desafios com o convite.
   usePendingChallengeInvite();
-  const { active: activePlan } = useActivePlan();
-  const { plans } = usePlans();
+  const { active: activePlan, refetch: refetchActivePlan } = useActivePlan();
+  const { plans, error: plansError, refetch: refetchPlans } = usePlans();
   // Plano pausado some da área; mostra um atalho para retomar.
   const pausedPlan = plans.find((plan) => plan.status === 'paused');
   const { challenges, loading, error, refetch } = useChallenges();
@@ -50,7 +51,7 @@ export default function JornadaScreen() {
         <Area
           theme={theme}
           color={theme.colors.green}
-          icon="📖"
+          icon="book"
           title={t('journey.planTitle')}
           subtitle={t('journey.planSubtitle')}
         >
@@ -109,6 +110,21 @@ export default function JornadaScreen() {
                 </View>
               </View>
             </>
+          ) : plansError ? (
+            // Sem internet não dá para saber se há um plano em andamento: não convida a escolher outro.
+            <>
+              <Text style={[theme.typography.body, styles.centeredText]}>
+                {t('journey.errorLoad')}
+              </Text>
+              <Button
+                label={t('common.retry')}
+                variant="ghost"
+                onPress={() => {
+                  void refetchPlans();
+                  void refetchActivePlan();
+                }}
+              />
+            </>
           ) : (
             <>
               <Text style={theme.typography.body}>{t('journey.planInvite')}</Text>
@@ -139,7 +155,7 @@ export default function JornadaScreen() {
         <Area
           theme={theme}
           color={theme.colors.pink}
-          icon="🎯"
+          icon="target"
           title={t('journey.challengesTitle')}
           subtitle={t('journey.challengesSubtitle')}
         >
@@ -192,7 +208,7 @@ function Area({
 }: {
   theme: Theme;
   color: string;
-  icon: string;
+  icon: UiIconName;
   title: string;
   subtitle: string;
   children: ReactNode;
@@ -202,7 +218,7 @@ function Area({
     <Card style={styles.area}>
       <View style={[styles.areaHeader, { backgroundColor: color }]}>
         <View style={styles.areaIconCircle}>
-          <LumiIcon name={icon} size={30} />
+          <UiIcon name={icon} size={28} />
         </View>
         <View style={styles.areaTitleBox}>
           <Text style={theme.typography.heading} accessibilityRole="header">

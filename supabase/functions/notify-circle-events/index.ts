@@ -6,7 +6,9 @@
 //   2. "reivindica" só os avisos DESSA pessoa ainda não enviados (pushed_at nulo, últimos 10 min);
 //   3. para cada destinatário que quer os avisos (circles_enabled), manda um push curto, sem o
 //      texto do pedido de oração (privacidade na tela bloqueada);
-//   4. desativa tokens que o Firebase diz não existirem mais.
+//   4. se essa pessoa fez uma denúncia, avisa quem modera (tabela moderators, migration 00041), sem dizer
+//      quem denunciou nem o que foi denunciado;
+//   5. desativa tokens que o Firebase diz não existirem mais.
 // Sem o segredo FCM_SERVICE_ACCOUNT a função não faz nada e não consome os avisos (eles continuam
 // aparecendo dentro do app). Passo a passo de configuração: docs/push-setup.md.
 
@@ -33,6 +35,7 @@ const TEXT: Record<
   Lang,
   Record<EventKind, (name: string, circle: string) => string> & {
     many: (count: number) => string;
+    report: string;
   }
 > = {
   pt: {
@@ -41,6 +44,7 @@ const TEXT: Record<
     gratitude: (name) => `${name} marcou um pedido como atendido. Sua oração fez diferença 💛`,
     new_request: (name, circle) => `${name} compartilhou um pedido de oração em ${circle}`,
     many: (count) => `${count} novidades nos seus círculos`,
+    report: 'Há uma denúncia para você ver.',
   },
   en: {
     cheer: (name) => `${name} is cheering for you 💛`,
@@ -48,6 +52,7 @@ const TEXT: Record<
     gratitude: (name) => `${name} marked a request as answered. Your prayer made a difference 💛`,
     new_request: (name, circle) => `${name} shared a prayer request in ${circle}`,
     many: (count) => `${count} updates in your circles`,
+    report: 'There is a report for you to review.',
   },
 };
 
@@ -126,7 +131,7 @@ async function sendPush(
   token: string,
   title: string,
   body: string,
-  circleId: string,
+  data: Record<string, string>,
 ): Promise<'ok' | 'invalid_token' | 'error'> {
   let response: Response;
   try {
@@ -140,7 +145,7 @@ async function sendPush(
           message: {
             token,
             notification: { title, body },
-            data: { circleId },
+            data,
             android: { priority: 'NORMAL', notification: { channel_id: CHANNEL_ID } },
           },
         }),
@@ -200,7 +205,22 @@ Deno.serve(async (req) => {
     .select('id, recipient_id, circle_id, kind');
   if (claimError) return jsonResponse({ error: 'claim_failed' }, 500);
   const events = (claimed ?? []) as CircleEventRow[];
-  if (events.length === 0) return jsonResponse({ ok: true, sent: 0 });
+
+  // Denúncias que esta pessoa acabou de fazer. Um erro aqui não pode segurar os outros avisos.
+  const { data: claimedReports } = await admin
+    .from('circle_reports')
+    .update({ pushed_at: new Date().toISOString() })
+    .eq('reporter_id', user.id)
+    .is('pushed_at', null)
+    .gte('created_at', since)
+    .select('id');
+  const reportIds = (claimedReports ?? []).map((report) => report.id as string);
+  if (events.length === 0 && reportIds.length === 0) return jsonResponse({ ok: true, sent: 0 });
+
+  const { data: moderatorRows } = reportIds.length
+    ? await admin.from('moderators').select('user_id')
+    : { data: [] };
+  const moderatorIds = (moderatorRows ?? []).map((row) => row.user_id as string);
 
   const { data: actorProfile } = await admin
     .from('profiles')
@@ -213,7 +233,7 @@ Deno.serve(async (req) => {
   for (const event of events) {
     byRecipient.set(event.recipient_id, [...(byRecipient.get(event.recipient_id) ?? []), event]);
   }
-  const recipientIds = [...byRecipient.keys()];
+  const recipientIds = [...new Set([...byRecipient.keys(), ...moderatorIds])];
 
   const [{ data: prefs }, { data: tokens }, { data: circles }] = await Promise.all([
     admin
@@ -244,6 +264,7 @@ Deno.serve(async (req) => {
         'id',
         events.map((event) => event.id),
       );
+    await admin.from('circle_reports').update({ pushed_at: null }).in('id', reportIds);
     return jsonResponse({ ok: false, sent: 0, reason: 'fcm_auth_failed' }, 502);
   }
 
@@ -266,14 +287,23 @@ Deno.serve(async (req) => {
     const sameCircle = recipientEvents.every((event) => event.circle_id === first.circle_id);
 
     for (const { token } of recipientTokens) {
-      const result = await sendPush(
-        account,
-        accessToken,
-        token,
-        'Lumi',
-        body,
-        sameCircle ? first.circle_id : '',
-      );
+      const result = await sendPush(account, accessToken, token, 'Lumi', body, {
+        circleId: sameCircle ? first.circle_id : '',
+      });
+      if (result === 'ok') sent += 1;
+      if (result === 'invalid_token') invalidTokens.push(token);
+    }
+  }
+
+  // Aviso de moderação: chega mesmo para quem desligou os avisos dos círculos.
+  for (const moderatorId of moderatorIds) {
+    const lang: Lang =
+      (prefs ?? []).find((row) => row.user_id === moderatorId)?.language === 'en' ? 'en' : 'pt';
+    for (const { token } of (tokens ?? []).filter((row) => row.user_id === moderatorId)) {
+      const result = await sendPush(account, accessToken, token, 'Lumi', TEXT[lang].report, {
+        circleId: '',
+        screen: 'denuncias',
+      });
       if (result === 'ok') sent += 1;
       if (result === 'invalid_token') invalidTokens.push(token);
     }

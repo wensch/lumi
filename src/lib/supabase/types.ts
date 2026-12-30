@@ -321,6 +321,18 @@ export interface Database {
         };
         Returns: undefined;
       };
+      my_moderation: {
+        Args: Record<string, never>;
+        Returns: unknown;
+      };
+      open_reports: {
+        Args: Record<string, never>;
+        Returns: unknown;
+      };
+      resolve_report: {
+        Args: { p_report_id: string; p_delete_request: boolean };
+        Returns: undefined;
+      };
       my_circle_events: {
         Args: { p_limit?: number };
         Returns: unknown;

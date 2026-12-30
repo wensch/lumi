@@ -56,15 +56,21 @@ export function usePushSetup(navigationReady: boolean) {
   const lastResponse = useLastNotificationResponse();
   const responseId = lastResponse?.notification.request.identifier ?? null;
   const circleId = lastResponse?.notification.request.content.data?.circleId;
+  const screen = lastResponse?.notification.request.content.data?.screen;
   // Cada toque abre o círculo uma vez só: sair e entrar de novo na conta não repete a navegação.
   const handledResponse = useRef<string | null>(null);
   useEffect(() => {
     if (!navigationReady || !userId || !responseId || handledResponse.current === responseId)
       return;
+    if (screen === 'denuncias') {
+      handledResponse.current = responseId;
+      router.push('/denuncias');
+      return;
+    }
     // O id vem do payload da notificação e vai para a rota: só aceita um UUID.
     if (typeof circleId !== 'string' || !UUID_PATTERN.test(circleId)) return;
     handledResponse.current = responseId;
     trackEvent('notification_opened');
     router.push(`/circulo/${circleId}`);
-  }, [navigationReady, userId, responseId, circleId]);
+  }, [navigationReady, userId, responseId, circleId, screen]);
 }

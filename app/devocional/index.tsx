@@ -18,10 +18,12 @@ import {
   Button,
   Card,
   Confetti,
+  LumiIcon,
   PopIn,
   Screen,
   ScreenContainer,
   TextField,
+  UiIcon,
   useCountUp,
   useScrollFocusedInput,
 } from '@/components';
@@ -304,10 +306,10 @@ export default function DevocionalScreen() {
     return (
       <Screen centered contentContainerStyle={styles.centeredContent}>
         <Text style={[theme.typography.heading, styles.centeredText]}>
-          {t('devotional.unavailable')}
+          {error ?? t('devotional.unavailable')}
         </Text>
         <Text style={[theme.typography.body, styles.subtitle]}>
-          {error ?? t('devotional.comeBackLater')}
+          {error ? t('errors.offline') : t('devotional.comeBackLater')}
         </Text>
         {error ? <Button label={t('common.retry')} onPress={retry} /> : null}
         <Button label={t('common.back')} variant="tertiary" onPress={leave} />
@@ -399,7 +401,7 @@ export default function DevocionalScreen() {
             return (
               <PopIn key={code} delay={500 + index * 200} style={styles.achievementWrapper}>
                 <Card padding="compact" style={styles.achievementCard}>
-                  <Text style={styles.achievementIcon}>{icon}</Text>
+                  <LumiIcon name={icon} size={30} />
                   <Text style={theme.typography.bodyStrong}>
                     {t('devotional.achievementUnlocked', {
                       title: isKnownAchievement(code) ? t(`achievements.${code}`) : code,
@@ -419,7 +421,7 @@ export default function DevocionalScreen() {
             show ? (
               <PopIn key={key} delay={delay} style={styles.achievementWrapper}>
                 <Card padding="compact" style={styles.achievementCard}>
-                  <Text style={styles.achievementIcon}>🌿</Text>
+                  <UiIcon name="leaf" size={26} />
                   <Text style={[theme.typography.bodyStrong, styles.freezeText]}>{t(key)}</Text>
                 </Card>
               </PopIn>
@@ -429,7 +431,7 @@ export default function DevocionalScreen() {
           {wonOutfits.map((outfit, index) => (
             <PopIn key={outfit.id} delay={700 + index * 150} style={styles.achievementWrapper}>
               <Card padding="compact" style={styles.achievementCard}>
-                <Text style={styles.achievementIcon}>{outfit.icon}</Text>
+                <LumiIcon name={outfit.icon} size={30} />
                 <Text style={[theme.typography.bodyStrong, styles.freezeText]}>
                   {t('devotional.outfitWon', { item: t(`lumi.outfits.${outfit.id}`) })}
                 </Text>
@@ -734,9 +736,6 @@ const getStyles = (theme: Theme) =>
       alignItems: 'center',
       gap: theme.spacing.sm,
       width: '100%',
-    },
-    achievementIcon: {
-      fontSize: 28,
     },
     freezeText: {
       flexShrink: 1,

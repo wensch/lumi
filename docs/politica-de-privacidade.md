@@ -22,7 +22,7 @@ Quem cuida dos seus dados pessoais (o "controlador", na lei) é Wensch, respons�
 - **Consentimento dos pais (só para crianças).** O nome e o e-mail do pai, mãe ou responsável que autoriza, a data e a versão do texto do consentimento. Também guardamos o PIN do responsável de forma embaralhada (não dá para ler o número) e o que ele liberou. A data de nascimento pedida ao criar o PIN só confere se quem autoriza é adulto; não a guardamos.
 - **Seu uso.** Devocionais iniciados e concluídos, sequência de dias, XP, conquistas, itens do Lumi, planos de leitura e desafios (inclusive os que você mesmo cria).
 - **Suas reflexões.** O texto que você escreve ao final do devocional é privado: só você o vê. Você pode apagar cada reflexão no histórico. Ele não entra nas métricas.
-- **Círculos.** O nome do círculo, o seu nome para os outros membros, os pedidos de oração que você compartilha e os registros de "orei" e "torci". Isso só aparece para os membros do círculo. Se alguém denunciar um conteúdo, guardamos a denúncia (quem denunciou, quem foi denunciado e o motivo) para moderação.
+- **Círculos.** O nome do círculo, o seu nome para os outros membros, os pedidos de oração que você compartilha e os registros de "orei" e "torci". Isso só aparece para os membros do círculo. Se alguém denunciar um conteúdo, guardamos a denúncia (quem denunciou, quem foi denunciado e o motivo), e quem modera o Lumi pode ler o pedido denunciado para decidir o que fazer.
 - **Convites de desafio.** Quem faz o mesmo desafio com você vê o seu nome e o andamento do desafio (só a contagem e se já terminou). Quem recebe o código do convite vê, antes de aceitar, o seu nome e o desafio.
 - **Avisos no celular.** O identificador do aparelho para avisos (Firebase Cloud Messaging, do Google) e o seu idioma, para enviar os avisos dos círculos. O aviso leva o seu nome (ou o de quem agiu) e o nome do círculo, e passa pelo Google; nunca traz o texto de um pedido de oração.
 - **Métricas de uso.** O nome do evento e o dia (por exemplo "abriu o app" ou "concluiu um devocional"), ligados à sua conta, no máximo uma vez por dia. Nunca o conteúdo do que você escreve.
@@ -37,7 +37,7 @@ Não usamos anúncios, não vendemos dados e não fazemos rastreamento publicit�
 
 - **Supabase** (banco de dados e login): guarda os dados da sua conta. Os servidores ficam nos Estados Unidos. Ele e o Google guardam registros técnicos das conexões (endereço IP e horário).
 - **Google** (o Firebase, serviço que entrega os avisos no seu celular).
-- **YouVersion** (leitura da Bíblia e login opcional): a aba Bíblia usa a plataforma da YouVersion, que trata os dados conforme a política dela.
+- **YouVersion** (leitura da Bíblia e login opcional): os textos bíblicos vêm da plataforma da YouVersion. Ela recebe o endereço IP, um código aleatório do aparelho e os trechos abertos ou buscados, e trata os dados conforme a política dela.
 - **Vercel** (hospedagem das páginas de convite, dos termos e desta política): a Vercel vê o endereço IP (o número que identifica a conexão de quem acessa) de quem abre essas páginas, inclusive o código de um convite, que vai no endereço do link.
 - **GitHub** (distribuição da versão de teste do app Android): o GitHub vê o endereço IP de quem baixa o app por lá, e essa versão consulta o GitHub para saber se há versão nova.
 - **Voz do aparelho.** O botão de ouvir usa a voz do seu celular. Algumas vozes "mais naturais" precisam de internet e podem enviar o texto ao fabricante do sistema.

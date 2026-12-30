@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs';
 import type { ComponentType } from 'react';
 import type { IconProps } from 'phosphor-react-native';
@@ -31,6 +31,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   const insets = useSafeAreaInsets();
   // Com 5 abas o botão perde o respiro lateral para o rótulo caber em telas de ~360dp.
   const compact = state.routes.length > 4;
+  const { width } = useWindowDimensions();
 
   return (
     <View style={[styles.container, { bottom: 16 + insets.bottom }]}>
@@ -60,7 +61,12 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
               options.tabBarBadge ? `${label}, ${String(options.tabBarBadge)}` : label
             }
             accessibilityState={isFocused ? { selected: true } : {}}
-            style={[styles.tab, compact && styles.tabCompact, isFocused && styles.tabActive]}
+            style={[
+              styles.tab,
+              compact && styles.tabCompact,
+              width < 350 && styles.tabNarrow,
+              isFocused && styles.tabActive,
+            ]}
           >
             <View>
               <TabIcon size={24} color={theme.colors.ink} weight={isFocused ? 'fill' : 'regular'} />
@@ -130,6 +136,9 @@ const getStyles = (theme: Theme) =>
     },
     tabCompact: {
       paddingHorizontal: 8,
+    },
+    tabNarrow: {
+      paddingHorizontal: 4,
     },
     tabActive: {
       backgroundColor: theme.colors.green,

@@ -1,6 +1,17 @@
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, FadeIn, Screen, ScreenHeader, Section, Skeleton } from '@/components';
+import {
+  Button,
+  Card,
+  FadeIn,
+  IconText,
+  LumiIcon,
+  Screen,
+  ScreenHeader,
+  Section,
+  Skeleton,
+  UiIcon,
+} from '@/components';
 import { isKnownAchievement } from '@/features/achievements';
 import { useProfileHistory } from '@/features/profile';
 import { ShareStreakButton } from '@/features/share';
@@ -34,7 +45,7 @@ export default function PerfilScreen() {
         <PerfilSkeleton />
       ) : error ? (
         <Card style={styles.errorCard}>
-          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.connection')}</Text>
+          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.offline')}</Text>
           <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
         </Card>
       ) : (
@@ -69,7 +80,7 @@ export default function PerfilScreen() {
                       accessibilityLabel={`${title}. ${t(unlocked ? 'achievementTap.unlocked' : 'achievementTap.locked')}`}
                       onPress={() =>
                         Alert.alert(
-                          `${unlocked ? achievement.icon : '🔒'} ${title}`,
+                          title,
                           `${t(unlocked ? 'achievementTap.unlocked' : 'achievementTap.locked')}\n${
                             known
                               ? t(`achievementHints.${achievement.code}`)
@@ -82,9 +93,11 @@ export default function PerfilScreen() {
                       <View
                         style={[styles.achievementCircle, !unlocked && styles.achievementLocked]}
                       >
-                        <Text style={styles.achievementIcon}>
-                          {unlocked ? achievement.icon : '🔒'}
-                        </Text>
+                        {unlocked ? (
+                          <LumiIcon name={achievement.icon} fallback="🏅" size={32} />
+                        ) : (
+                          <UiIcon name="lock" size={26} />
+                        )}
                       </View>
                       <Text style={styles.achievementLabel}>{title}</Text>
                     </Pressable>
@@ -106,10 +119,13 @@ export default function PerfilScreen() {
                       accessibilityRole="button"
                       style={styles.historyRow}
                     >
-                      <Text style={[theme.typography.bodyStrong, styles.historyTitle]}>
-                        {entry.has_reflection ? '📝 ' : ''}
+                      <IconText
+                        icon={entry.has_reflection ? <UiIcon name="note" size={16} /> : null}
+                        style={theme.typography.bodyStrong}
+                        containerStyle={styles.historyTitle}
+                      >
                         {entry.content_title ?? t('profile.defaultDevotionalName')}
-                      </Text>
+                      </IconText>
                       <Text style={styles.historyDate}>
                         {new Date(entry.completed_at).toLocaleDateString(
                           language === 'en' ? 'en-US' : 'pt-BR',
@@ -211,9 +227,6 @@ const getStyles = (theme: Theme) =>
       backgroundColor: 'transparent',
       borderStyle: 'dashed',
       borderColor: theme.colors.muted,
-    },
-    achievementIcon: {
-      fontSize: 28,
     },
     achievementLabel: {
       ...theme.typography.caption,

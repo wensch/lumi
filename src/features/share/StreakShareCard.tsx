@@ -1,5 +1,6 @@
 import { forwardRef, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { UiIcon } from '@/components';
 import { LumiMascot } from '@/features/lumi';
 import { buildTheme, palettes, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
@@ -27,7 +28,7 @@ export const StreakShareCard = forwardRef<View, StreakShareCardProps>(function S
   return (
     <View ref={ref} style={styles.card} collapsable={false}>
       <View style={styles.badge}>
-        <Text style={styles.badgeIcon}>🔥</Text>
+        <UiIcon name="fire" size={56} color={palettes.recorte.ink} />
         <Text style={styles.streakValue}>{streak}</Text>
         <Text style={styles.streakLabel}>
           {t(streak === 1 ? 'share.streakOneDay' : 'share.streakManyDays')}
@@ -70,9 +71,6 @@ const getStyles = (theme: Theme) =>
       borderRadius: theme.radius.pill,
       paddingVertical: theme.spacing.md,
       paddingHorizontal: theme.spacing.xl,
-    },
-    badgeIcon: {
-      fontSize: 48,
     },
     streakValue: {
       ...theme.typography.title,

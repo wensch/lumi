@@ -8,11 +8,14 @@ import {
   Button,
   Card,
   FadeIn,
+  IconText,
+  LumiIcon,
   ProgressBar,
   Screen,
   ScreenHeader,
   Skeleton,
   TextField,
+  UiIcon,
 } from '@/components';
 import { useAchievementCodes } from '@/features/achievements';
 import { rewardForCircleChallenge } from '@/features/lumi';
@@ -238,7 +241,7 @@ export default function CirculoScreen() {
                   <View key={member.user_id}>
                     <View style={styles.memberRow}>
                       <View style={[styles.statusDot, member.did_today && styles.statusDotOn]}>
-                        <Text style={styles.statusDotLabel}>{member.did_today ? '✓' : ''}</Text>
+                        {member.did_today ? <UiIcon name="check" size={14} /> : null}
                       </View>
                       <View style={styles.memberText}>
                         <Text style={theme.typography.bodyStrong} numberOfLines={1}>
@@ -264,10 +267,12 @@ export default function CirculoScreen() {
                                 member.cheered_by_me && styles.smallButtonOn,
                               ]}
                             >
-                              <Text style={styles.smallButtonLabel}>
-                                💛{' '}
+                              <IconText
+                                icon={<UiIcon name="heart" size={16} />}
+                                style={styles.smallButtonLabel}
+                              >
                                 {member.cheered_by_me ? t('circles.cheered') : t('circles.cheer')}
-                              </Text>
+                              </IconText>
                             </Pressable>
                           )}
                           <Pressable
@@ -423,9 +428,12 @@ export default function CirculoScreen() {
                               accessibilityRole="button"
                               style={[styles.smallButton, request.i_prayed && styles.smallButtonOn]}
                             >
-                              <Text style={styles.smallButtonLabel}>
-                                {request.i_prayed ? t('circles.prayed') : `🙏 ${t('circles.pray')}`}
-                              </Text>
+                              <IconText
+                                icon={<UiIcon name="pray" size={16} />}
+                                style={styles.smallButtonLabel}
+                              >
+                                {request.i_prayed ? t('circles.prayed') : t('circles.pray')}
+                              </IconText>
                             </Pressable>
                             {isOwner ? (
                               <Pressable
@@ -469,9 +477,12 @@ export default function CirculoScreen() {
                 ) : null}
                 {challengeState?.active ? (
                   <>
-                    <Text style={theme.typography.bodyStrong}>
-                      {challengeState.active.icon ?? '🎯'} {challengeState.active.title}
-                    </Text>
+                    <IconText
+                      icon={<LumiIcon name={challengeState.active.icon} fallback="🎯" size={22} />}
+                      style={theme.typography.bodyStrong}
+                    >
+                      {challengeState.active.title}
+                    </IconText>
                     <Text style={[theme.typography.caption, styles.mutedText]}>
                       {challengeState.active.description}
                     </Text>
@@ -540,9 +551,12 @@ export default function CirculoScreen() {
                     )}
                     {(challengeState?.available ?? []).map((option) => (
                       <View key={option.id} style={styles.challengeOption}>
-                        <Text style={theme.typography.bodyStrong}>
-                          {option.icon ?? '🎯'} {option.title}
-                        </Text>
+                        <IconText
+                          icon={<LumiIcon name={option.icon} fallback="🎯" size={22} />}
+                          style={theme.typography.bodyStrong}
+                        >
+                          {option.title}
+                        </IconText>
                         {option.custom ? (
                           <Text style={[theme.typography.caption, styles.mutedText]}>
                             {t('challenges.customTag')}
@@ -596,7 +610,7 @@ export default function CirculoScreen() {
                 <Text style={[theme.typography.caption, styles.mutedText]}>
                   {t('circles.inviteHint')}
                 </Text>
-                <Text style={styles.inviteCode} selectable>
+                <Text style={styles.inviteCode} selectable numberOfLines={1} adjustsFontSizeToFit>
                   {detail.invite_code}
                 </Text>
                 <Button
@@ -646,15 +660,20 @@ const getStyles = (theme: Theme) =>
       ...theme.typography.heading,
       color: theme.colors.ink,
     },
+    // Em tela estreita (ou fonte grande) os botões descem de linha em vez de espremer o nome.
     memberRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: theme.spacing.sm,
     },
     memberText: {
-      flex: 1,
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 90,
     },
     memberActions: {
+      marginLeft: 'auto',
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
@@ -670,11 +689,6 @@ const getStyles = (theme: Theme) =>
     },
     statusDotOn: {
       backgroundColor: theme.colors.green,
-    },
-    statusDotLabel: {
-      ...theme.typography.bodyStrong,
-      color: theme.colors.ink,
-      fontSize: 14,
     },
     smallButton: {
       borderWidth: 2,
@@ -705,6 +719,7 @@ const getStyles = (theme: Theme) =>
     },
     linkLabel: {
       ...theme.typography.caption,
+      paddingVertical: 12,
       color: theme.colors.ink,
       textDecorationLine: 'underline',
     },
@@ -728,7 +743,7 @@ const getStyles = (theme: Theme) =>
       ...theme.typography.display,
       color: theme.colors.ink,
       textAlign: 'center',
-      letterSpacing: 4,
+      letterSpacing: 2,
     },
     errorText: {
       ...theme.typography.caption,

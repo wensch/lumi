@@ -8,7 +8,7 @@ import { openPrivacyPolicy, openTermsOfUse } from '@/lib/legal';
 import { DeleteAccountPanel } from '@/features/account';
 import { useAuth } from '@/features/auth';
 import { VoicePicker } from '@/features/audio';
-import { BlockedUsersSection, useSafety } from '@/features/safety';
+import { BlockedUsersSection, ReportsSection, useSafety } from '@/features/safety';
 import { useNotificationPreferences } from '@/features/settings';
 import { CURRENT_BUILD, useAppUpdate } from '@/features/updates';
 import { hasNotificationPermission, requestNotificationPermission } from '@/features/notifications';
@@ -197,6 +197,8 @@ export default function ConfiguracoesScreen() {
       ) : null}
 
       <BlockedUsersSection />
+
+      <ReportsSection />
 
       <Section label={t('settings.voice')}>
         <VoicePicker />

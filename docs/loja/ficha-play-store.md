@@ -83,6 +83,7 @@ Rascunho a partir da política de privacidade e do código. Confira no Play Cons
 | Interações no app | funcionamento e análise | sim |
 | Relatório de erros | análise, sem identificar a pessoa | sim |
 | Identificador para avisos | notificações dos círculos | não |
+| Identificador do aparelho (código aleatório da YouVersion) | carregar os textos bíblicos | sim |
 
 Faixa etária também é coletada. Crenças religiosas: o uso do app e os pedidos de oração podem revelar a religião da pessoa. Vale marcar "Crenças políticas ou religiosas".
 

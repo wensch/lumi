@@ -15,3 +15,5 @@ export * from './XPBadge';
 export * from './Stepper';
 export * from './ProgressBar';
 export * from './LumiIcon';
+export * from './UiIcon';
+export * from './IconText';
