@@ -109,7 +109,7 @@ export const circlesApi = {
     call<CircleEventsResult>(() => supabase.rpc('my_circle_events', { p_limit: limit })),
   markEventsRead: () => call<null>(() => supabase.rpc('mark_circle_events_read')),
   report: (circleId: string, requestId: string | null, userId: string | null, reason: string) =>
-    call<null>(() =>
+    callAndNotify<null>(() =>
       supabase.rpc('report_circle_content', {
         p_circle_id: circleId,
         p_request_id: requestId,

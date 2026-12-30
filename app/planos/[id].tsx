@@ -10,6 +10,7 @@ import {
   Screen,
   ScreenHeader,
   Skeleton,
+  UiIcon,
 } from '@/components';
 import {
   formatPassageReference,
@@ -254,9 +255,13 @@ function DayRow({
       ]}
     >
       <View style={[styles.dayBadge, item.state === 'done' && styles.dayBadgeDone]}>
-        <Text style={styles.dayBadgeText}>
-          {item.state === 'done' ? '✓' : locked ? '🔒' : item.day}
-        </Text>
+        {item.state === 'done' ? (
+          <UiIcon name="check" />
+        ) : locked ? (
+          <UiIcon name="lock" size={16} />
+        ) : (
+          <Text style={styles.dayBadgeText}>{item.day}</Text>
+        )}
       </View>
       <View style={styles.dayText}>
         <Text style={theme.typography.bodyStrong}>

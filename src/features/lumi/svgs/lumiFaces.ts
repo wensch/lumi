@@ -58,12 +58,12 @@ const FACES: Record<LumiFace, string> = {
     '<path d="M72 74q10-5 18-1M110 73q10-4 18 1"></path><path d="M94 105q6-2 12 1"></path>' +
     NOSE +
     '<circle cx="150" cy="30" r="3" fill="#FFFFFF" stroke-width="2"></circle><circle cx="158" cy="20" r="4.5" fill="#FFFFFF" stroke-width="2"></circle>',
-  // Determinado: sobrancelhas firmes e sorriso de quem vai conseguir.
+  // Determinado: sobrancelhas erguidas e sorriso de quem vai conseguir (inclinadas para dentro pareciam bravas).
   determined:
     CHEEKS() +
-    dot(84, 87) +
-    dot(116, 87) +
-    '<path d="M70 76l18 5M130 76l-18 5" stroke-width="4"></path><path d="M90 103q10 9 20 0"></path>' +
+    dot(84, 87, 5) +
+    dot(116, 87, 5) +
+    '<path d="M74 74q9-6 18-2M108 72q9-4 18 2" stroke-width="3.5"></path><path d="M88 102q12 12 24 0"></path>' +
     NOSE,
   // Debochado: uma sobrancelha levantada e sorriso de canto.
   sassy:

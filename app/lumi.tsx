@@ -8,7 +8,16 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Button, Card, FadeIn, LumiIcon, Screen, ScreenHeader, Skeleton } from '@/components';
+import {
+  Button,
+  Card,
+  FadeIn,
+  LumiIcon,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  UiIcon,
+} from '@/components';
 import { useAchievementCodes } from '@/features/achievements';
 import { useChallengeRewards } from '@/features/challenges';
 import { lumiGreeting, useHomeData } from '@/features/home';
@@ -115,7 +124,7 @@ export default function LumiScreen() {
         disabled={outfitIds.length === 0}
         style={[styles.clearButton, outfitIds.length === 0 && styles.clearButtonDisabled]}
       >
-        <Text style={styles.clearButtonLabel}>🐑 {t('lumi.outfitNone')}</Text>
+        <Text style={styles.clearButtonLabel}>{t('lumi.outfitNone')}</Text>
       </Pressable>
       {OUTFIT_SLOTS.map((slot) => (
         <View key={slot} style={styles.slotSection}>
@@ -231,7 +240,7 @@ function WardrobeTile({
         {unlocked || previewLocked ? (
           <LumiIcon name={icon} size={30} />
         ) : (
-          <Text style={styles.wardrobeIcon}>🔒</Text>
+          <UiIcon name="lock" size={28} />
         )}
       </View>
       {!unlocked && lockedName ? <Text style={styles.wardrobeName}>{lockedName}</Text> : null}
@@ -294,13 +303,13 @@ function MilestoneRow({
   return (
     <Card padding="compact" style={[styles.milestoneRow, !unlocked && styles.milestoneLocked]}>
       <View style={[styles.milestoneBadge, unlocked && styles.milestoneBadgeUnlocked]}>
-        <Text style={styles.milestoneBadgeText}>{unlocked ? '✓' : days}</Text>
+        {unlocked ? <UiIcon name="check" /> : <Text style={styles.milestoneBadgeText}>{days}</Text>}
       </View>
       <View style={styles.milestoneText}>
         <Text style={theme.typography.bodyStrong}>{title}</Text>
         <Text style={[theme.typography.caption, styles.mutedText]}>{reward}</Text>
       </View>
-      {unlocked ? null : <Text style={styles.lockIcon}>🔒</Text>}
+      {unlocked ? null : <UiIcon name="lock" />}
     </Card>
   );
 }
@@ -411,9 +420,6 @@ const getStyles = (theme: Theme) =>
       borderStyle: 'dashed',
       borderColor: theme.colors.muted,
     },
-    wardrobeIcon: {
-      fontSize: 28,
-    },
     wardrobeIconLocked: {
       opacity: 0.7,
     },
@@ -462,8 +468,5 @@ const getStyles = (theme: Theme) =>
     },
     milestoneText: {
       flex: 1,
-    },
-    lockIcon: {
-      fontSize: 18,
     },
   });

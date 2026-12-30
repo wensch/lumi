@@ -26,7 +26,7 @@ export default function NovaSenhaScreen() {
   const handleSubmit = async () => {
     setError(null);
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t('newPassword.tooShort'));
       return;
     }

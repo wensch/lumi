@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
-import { LumiIcon } from './LumiIcon';
+import { UiIcon } from './UiIcon';
 
 type StreakBadgeProps = {
   days: number;
@@ -20,7 +20,7 @@ export function StreakBadge({ days }: StreakBadgeProps) {
       accessible
       accessibilityLabel={`${days} ${t(days === 1 ? 'home.day' : 'home.days')}`}
     >
-      <LumiIcon name="🔥" size={18} />
+      <UiIcon name="fire" />
       <Text style={styles.value}>
         {days} {t(days === 1 ? 'home.day' : 'home.days')}
       </Text>

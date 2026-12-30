@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme, type Theme } from '@/theme';
-import { LumiIcon } from './LumiIcon';
+import { UiIcon } from './UiIcon';
 
 type XPBadgeProps = {
   xp: number;
@@ -14,7 +14,7 @@ export function XPBadge({ xp }: XPBadgeProps) {
   return (
     // O leitor de tela lê "{xp} XP" e ignora a estrela decorativa.
     <View style={styles.container} accessible accessibilityLabel={`${xp} XP`}>
-      <LumiIcon name="⭐" size={18} />
+      <UiIcon name="star" />
       <Text style={styles.value}>{xp} XP</Text>
     </View>
   );

@@ -24,6 +24,17 @@ const PARENTAL_ERRORS: ParentalError[] = [
 
 export type BlockedUser = { user_id: string; name: string };
 
+/** Uma denúncia ainda não vista (só quem modera lê; ver migration 00041). */
+export type OpenReport = {
+  id: string;
+  created_at: string;
+  kind: 'person' | 'request';
+  circle_name: string | null;
+  reported_name: string | null;
+  /** Nulo quando o pedido já foi apagado ou a denúncia é de uma pessoa. */
+  request_body: string | null;
+};
+
 type RpcResponse = PromiseLike<{ data: unknown; error: unknown }>;
 
 async function read<T>(run: () => RpcResponse): Promise<T | null> {
@@ -57,6 +68,16 @@ function toDateString(date: Date): string {
 }
 
 export const safetyApi = {
+  moderation: () =>
+    read<{ is_moderator: boolean; open_count: number }>(() => supabase.rpc('my_moderation')),
+  openReports: () => read<OpenReport[]>(() => supabase.rpc('open_reports')),
+  resolveReport: (reportId: string, deleteRequest: boolean) =>
+    succeeded(() =>
+      supabase.rpc('resolve_report', {
+        p_report_id: reportId,
+        p_delete_request: deleteRequest,
+      }),
+    ),
   controls: () => read<ParentalControls>(() => supabase.rpc('my_parental_controls')),
   createPin: (pin: string, birthDate: Date) =>
     guardianAction(() =>

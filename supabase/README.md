@@ -178,6 +178,9 @@ A `00039_parental_consent.sql` guarda o consentimento dos pais para a faixa 'Cri
 A `00040_child_safety_and_blocks.sql` cria o controle dos pais (`parental_controls`, PIN com hash, três chaves desligadas por
 padrão para 'kid', valendo por gatilho e por `is_circle_member`), impede a criança de trocar a própria faixa etária e cria o
 bloqueio de pessoas (`user_blocks`, `block_user`, `unblock_user`, `my_blocked_users`). Teste: `t36.sql`.
+A `00041_report_moderation.sql` dá dono às denúncias: a tabela `moderators` (preenchida só pelo SQL Editor) diz quem recebe o
+push e vê Configurações > Denúncias (`my_moderation`, `open_reports`, `resolve_report`); repetir a mesma denúncia não cria outra
+linha e há teto de 20 por dia. Publique a `notify-circle-events` depois dela. Teste: `t41.sql`.
 A função de servidor `delete-account` (supabase/functions/delete-account) exclui a conta de quem chama; só a publique depois
 da 00036. O botão está em Configurações > Conta (src/features/account).
 Os cenários de teste (Postgres 16 local, sem tocar o projeto real) estão em `supabase/tests/`.

@@ -6,11 +6,12 @@ import {
   Card,
   FadeIn,
   IconBadge,
-  LumiIcon,
   ProgressBar,
   Screen,
   ScreenHeader,
   Skeleton,
+  UiIcon,
+  type UiIconName,
 } from '@/components';
 import {
   daysLeft,
@@ -50,7 +51,7 @@ export default function JornadaScreen() {
         <Area
           theme={theme}
           color={theme.colors.green}
-          icon="📖"
+          icon="book"
           title={t('journey.planTitle')}
           subtitle={t('journey.planSubtitle')}
         >
@@ -154,7 +155,7 @@ export default function JornadaScreen() {
         <Area
           theme={theme}
           color={theme.colors.pink}
-          icon="🎯"
+          icon="target"
           title={t('journey.challengesTitle')}
           subtitle={t('journey.challengesSubtitle')}
         >
@@ -207,7 +208,7 @@ function Area({
 }: {
   theme: Theme;
   color: string;
-  icon: string;
+  icon: UiIconName;
   title: string;
   subtitle: string;
   children: ReactNode;
@@ -217,7 +218,7 @@ function Area({
     <Card style={styles.area}>
       <View style={[styles.areaHeader, { backgroundColor: color }]}>
         <View style={styles.areaIconCircle}>
-          <LumiIcon name={icon} size={30} />
+          <UiIcon name={icon} size={28} />
         </View>
         <View style={styles.areaTitleBox}>
           <Text style={theme.typography.heading} accessibilityRole="header">
