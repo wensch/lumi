@@ -34,7 +34,7 @@ export default function PerfilScreen() {
         <PerfilSkeleton />
       ) : error ? (
         <Card style={styles.errorCard}>
-          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.connection')}</Text>
+          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.offline')}</Text>
           <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
         </Card>
       ) : (

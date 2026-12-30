@@ -32,8 +32,8 @@ export default function JornadaScreen() {
   const { t } = useTranslation();
   // Veio de um link de convite de desafio: abre a lista de desafios com o convite.
   usePendingChallengeInvite();
-  const { active: activePlan } = useActivePlan();
-  const { plans } = usePlans();
+  const { active: activePlan, refetch: refetchActivePlan } = useActivePlan();
+  const { plans, error: plansError, refetch: refetchPlans } = usePlans();
   // Plano pausado some da área; mostra um atalho para retomar.
   const pausedPlan = plans.find((plan) => plan.status === 'paused');
   const { challenges, loading, error, refetch } = useChallenges();
@@ -108,6 +108,21 @@ export default function JornadaScreen() {
                   />
                 </View>
               </View>
+            </>
+          ) : plansError ? (
+            // Sem internet não dá para saber se há um plano em andamento: não convida a escolher outro.
+            <>
+              <Text style={[theme.typography.body, styles.centeredText]}>
+                {t('journey.errorLoad')}
+              </Text>
+              <Button
+                label={t('common.retry')}
+                variant="ghost"
+                onPress={() => {
+                  void refetchPlans();
+                  void refetchActivePlan();
+                }}
+              />
             </>
           ) : (
             <>

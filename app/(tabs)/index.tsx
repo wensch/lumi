@@ -36,6 +36,7 @@ export default function HojeScreen() {
     week,
     loading,
     error,
+    hasData,
     refetch,
   } = useHomeData();
 
@@ -94,13 +95,32 @@ export default function HojeScreen() {
     </FadeIn>
   );
 
+  // Sem internet e sem nada lido antes: "0 dias" e "seu primeiro devocional" assustariam quem tem sequência.
+  if (error && !hasData) {
+    return (
+      <Screen>
+        <UpdateBanner />
+        <View style={styles.mascotArea}>
+          <View style={styles.mascotBackdrop} />
+          <LumiMascot mood="thoughtful" size={mascotSize} />
+        </View>
+        <Card style={styles.messageCard}>
+          <Text style={[theme.typography.body, styles.messageSubtitle, styles.centeredText]}>
+            {t('errors.offline')}
+          </Text>
+          <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
+        </Card>
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
       <UpdateBanner />
 
       {error ? (
         <Card style={styles.messageCard}>
-          <Text style={[theme.typography.body, styles.messageSubtitle]}>
+          <Text style={[theme.typography.body, styles.messageSubtitle, styles.centeredText]}>
             {t('errors.connection')}
           </Text>
           <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
@@ -148,11 +168,11 @@ export default function HojeScreen() {
             <Text style={[theme.typography.heading, styles.centeredText]}>
               {t('home.alreadyCameToday')}
             </Text>
-            <Text style={[theme.typography.body, styles.messageSubtitle]}>
+            <Text style={[theme.typography.body, styles.messageSubtitle, styles.centeredText]}>
               {t('home.alreadyCameSubtitle')}
             </Text>
           </Card>
-          <Text style={[theme.typography.caption, styles.messageSubtitle]}>
+          <Text style={[theme.typography.caption, styles.messageSubtitle, styles.centeredText]}>
             {t('home.speedrun')}
           </Text>
           <Button
@@ -363,7 +383,6 @@ const getStyles = (theme: Theme) =>
     },
     messageSubtitle: {
       color: theme.colors.ink,
-      textAlign: 'center',
     },
     planCard: {
       gap: 2,

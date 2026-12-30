@@ -60,6 +60,8 @@ export function useHomeData() {
   const [data, setData] = useState<HomeData>(DEFAULT_HOME_DATA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Já houve uma leitura que deu certo: sem isso, 'sem internet' mostraria zeros como se fossem a verdade.
+  const [hasData, setHasData] = useState(false);
 
   // Dia (local) em que os dados foram buscados: ao voltar do segundo plano num dia novo, recarrega.
   const fetchedDayRef = useRef(toLocalDateKey(new Date()));
@@ -123,6 +125,7 @@ export function useHomeData() {
       daysSinceLastCompleted,
       week,
     });
+    setHasData(true);
     setLoading(false);
   }, []);
 
@@ -130,6 +133,7 @@ export function useHomeData() {
     if (!userId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reset síncrono ao deslogar, sem sistema externo envolvido
       setData(DEFAULT_HOME_DATA);
+      setHasData(false);
       setLoading(false);
       return;
     }
@@ -155,5 +159,5 @@ export function useHomeData() {
     await fetchHomeData(userId);
   }, [userId, fetchHomeData]);
 
-  return { ...data, loading, error, refetch };
+  return { ...data, loading, error, hasData, refetch };
 }

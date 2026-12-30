@@ -72,5 +72,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit"
   },
+  "overrides": {
+    "expo-localization": "$expo-localization"
+  },
   "private": true
 }

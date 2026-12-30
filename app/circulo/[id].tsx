@@ -596,7 +596,7 @@ export default function CirculoScreen() {
                 <Text style={[theme.typography.caption, styles.mutedText]}>
                   {t('circles.inviteHint')}
                 </Text>
-                <Text style={styles.inviteCode} selectable>
+                <Text style={styles.inviteCode} selectable numberOfLines={1} adjustsFontSizeToFit>
                   {detail.invite_code}
                 </Text>
                 <Button
@@ -646,15 +646,20 @@ const getStyles = (theme: Theme) =>
       ...theme.typography.heading,
       color: theme.colors.ink,
     },
+    // Em tela estreita (ou fonte grande) os botões descem de linha em vez de espremer o nome.
     memberRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: theme.spacing.sm,
     },
     memberText: {
-      flex: 1,
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 90,
     },
     memberActions: {
+      marginLeft: 'auto',
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
@@ -705,6 +710,7 @@ const getStyles = (theme: Theme) =>
     },
     linkLabel: {
       ...theme.typography.caption,
+      paddingVertical: 12,
       color: theme.colors.ink,
       textDecorationLine: 'underline',
     },
@@ -728,7 +734,7 @@ const getStyles = (theme: Theme) =>
       ...theme.typography.display,
       color: theme.colors.ink,
       textAlign: 'center',
-      letterSpacing: 4,
+      letterSpacing: 2,
     },
     errorText: {
       ...theme.typography.caption,

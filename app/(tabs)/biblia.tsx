@@ -3,7 +3,7 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'reac
 import { useFocusEffect } from 'expo-router';
 import { useBibleSearch, type BibleSearchResult } from '@youversion/platform-react-hooks';
 import type { BibleBook } from '@youversion/platform-core';
-import { Card, Screen, ScreenHeader, Skeleton, TextField } from '@/components';
+import { Button, Card, Screen, ScreenHeader, Skeleton, TextField } from '@/components';
 import {
   DEFAULT_BIBLE_VERSION_ID,
   useBibleBook,
@@ -153,7 +153,7 @@ export default function BibliaScreen() {
 }
 
 /** Mensagem de erro da Bíblia. O motivo técnico (e a dica da chave) só aparecem em desenvolvimento. */
-function BibleError({ error }: { error: unknown }) {
+function BibleError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const theme = useTheme();
   const styles = getStyles(theme);
   const { t } = useTranslation();
@@ -165,6 +165,7 @@ function BibleError({ error }: { error: unknown }) {
   return (
     <View style={styles.errorBox}>
       <Text style={styles.helperText}>{t('bible.errorLoading')}</Text>
+      <Button label={t('common.retry')} variant="ghost" onPress={onRetry} />
       {__DEV__ ? (
         <>
           <Text style={styles.errorDetail} selectable>
@@ -183,7 +184,7 @@ function BookList({ onSelectBook }: { onSelectBook: (bookId: string) => void }) 
   const theme = useTheme();
   const styles = getStyles(theme);
   const { t } = useTranslation();
-  const { books, loading, error } = useBibleBooks();
+  const { books, loading, error, refetch } = useBibleBooks();
 
   const { oldTestament, newTestament } = useMemo(() => {
     const oldTestament: BibleBook[] = [];
@@ -205,7 +206,7 @@ function BookList({ onSelectBook }: { onSelectBook: (bookId: string) => void }) 
   }
 
   if (error) {
-    return <BibleError error={error} />;
+    return <BibleError error={error} onRetry={refetch} />;
   }
 
   return (
@@ -261,7 +262,7 @@ function ChapterGrid({
   const theme = useTheme();
   const styles = getStyles(theme);
   const { t } = useTranslation();
-  const { book, loading, error } = useBibleBook(bookId);
+  const { book, loading, error, refetch } = useBibleBook(bookId);
 
   return (
     <View style={styles.bookListContainer}>
@@ -270,7 +271,7 @@ function ChapterGrid({
       </Pressable>
 
       {loading ? <Text style={styles.helperText}>{t('bible.loadingBooks')}</Text> : null}
-      {error ? <BibleError error={error} /> : null}
+      {error ? <BibleError error={error} onRetry={refetch} /> : null}
 
       {book ? (
         <>
@@ -311,7 +312,7 @@ function ChapterReader({
 }) {
   const theme = useTheme();
   const styles = getStyles(theme);
-  const { passage, loading, error } = useBibleChapterText(bookId, chapter);
+  const { passage, loading, error, refetch } = useBibleChapterText(bookId, chapter);
   const verses = useMemo(() => (passage ? parseVerses(passage.content) : []), [passage]);
   const firstHighlighted = highlight.length > 0 ? Math.min(...highlight) : null;
   const firstRowRef = useRef<View>(null);
@@ -341,7 +342,7 @@ function ChapterReader({
       </Pressable>
 
       {loading ? <Skeleton height={320} radius={theme.radius.lg} /> : null}
-      {error ? <BibleError error={error} /> : null}
+      {error ? <BibleError error={error} onRetry={refetch} /> : null}
 
       {passage ? (
         <Card style={styles.readerCard}>

@@ -57,7 +57,7 @@ export default function LumiScreen() {
       <Screen>
         <ScreenHeader title={t('lumi.title')} onBackPress={goBackOrHome} />
         <Card style={styles.errorCard}>
-          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.connection')}</Text>
+          <Text style={[theme.typography.body, styles.centeredText]}>{t('errors.offline')}</Text>
           <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
         </Card>
       </Screen>

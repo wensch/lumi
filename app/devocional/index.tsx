@@ -304,10 +304,10 @@ export default function DevocionalScreen() {
     return (
       <Screen centered contentContainerStyle={styles.centeredContent}>
         <Text style={[theme.typography.heading, styles.centeredText]}>
-          {t('devotional.unavailable')}
+          {error ?? t('devotional.unavailable')}
         </Text>
         <Text style={[theme.typography.body, styles.subtitle]}>
-          {error ?? t('devotional.comeBackLater')}
+          {error ? t('errors.offline') : t('devotional.comeBackLater')}
         </Text>
         {error ? <Button label={t('common.retry')} onPress={retry} /> : null}
         <Button label={t('common.back')} variant="tertiary" onPress={leave} />

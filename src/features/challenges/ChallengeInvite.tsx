@@ -314,6 +314,7 @@ const getStyles = (theme: Theme) =>
     },
     blockLabel: {
       ...theme.typography.caption,
+      paddingVertical: 12,
       color: theme.colors.ink,
       textDecorationLine: 'underline',
     },

@@ -37,7 +37,7 @@ Não usamos anúncios, não vendemos dados e não fazemos rastreamento publicit�
 
 - **Supabase** (banco de dados e login): guarda os dados da sua conta. Os servidores ficam nos Estados Unidos. Ele e o Google guardam registros técnicos das conexões (endereço IP e horário).
 - **Google** (o Firebase, serviço que entrega os avisos no seu celular).
-- **YouVersion** (leitura da Bíblia e login opcional): a aba Bíblia usa a plataforma da YouVersion, que trata os dados conforme a política dela.
+- **YouVersion** (leitura da Bíblia e login opcional): os textos bíblicos vêm da plataforma da YouVersion. Ela recebe o endereço IP, um código aleatório do aparelho e os trechos abertos ou buscados, e trata os dados conforme a política dela.
 - **Vercel** (hospedagem das páginas de convite, dos termos e desta política): a Vercel vê o endereço IP (o número que identifica a conexão de quem acessa) de quem abre essas páginas, inclusive o código de um convite, que vai no endereço do link.
 - **GitHub** (distribuição da versão de teste do app Android): o GitHub vê o endereço IP de quem baixa o app por lá, e essa versão consulta o GitHub para saber se há versão nova.
 - **Voz do aparelho.** O botão de ouvir usa a voz do seu celular. Algumas vozes "mais naturais" precisam de internet e podem enviar o texto ao fabricante do sistema.
