@@ -1,7 +1,7 @@
 -- Lumi — lote 5, parte A: 118 dos 150 devocionais enviados pelo Mateus em 30/12/2026.
 --
--- SÓ RODE COM O OK DELE: ao rodar, eles já ficam publicados. Versão para ler: docs/devocionais-lote-5.md.
--- Só em português: em inglês o app mostra o texto original. Seguro repetir: compara o título.
+-- Publicado em 30/12/2026 com o ok dele. Versão para ler: docs/devocionais-lote-5.md.
+-- Inglês: seed-content-batch-5-en.sql. Seguro repetir: compara o título.
 
 insert into public.content
   (title, body, passage_reference, youversion_version_id, application_text, challenge_text, prayer_text, published_at)

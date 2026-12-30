@@ -1,6 +1,6 @@
--- Lumi — lote 5, parte B: os 32 devocionais separados para o Mateus decidir (eleição, culpa e julgamento).
+-- Lumi — lote 5, parte B: os 32 devocionais que tratam de temas mais pesados (eleição, culpa e julgamento).
 --
--- NÃO RODE sem ele aprovar esta parte: ao rodar, eles já ficam publicados. Motivos: docs/devocionais-lote-5.md.
+-- Publicado em 30/12/2026: ele escolheu publicar os 150. Motivos: docs/devocionais-lote-5.md.
 
 insert into public.content
   (title, body, passage_reference, youversion_version_id, application_text, challenge_text, prayer_text, published_at)

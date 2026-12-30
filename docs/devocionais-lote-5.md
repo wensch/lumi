@@ -1,8 +1,8 @@
 # Devocionais, lote 5 (textos do Mateus)
 
-150 devocionais do arquivo "150 Devocionais Diários", **ainda não publicados**. 118 estão prontos para todas as idades e 32 ficaram separados para decisão.
+150 devocionais do arquivo "150 Devocionais Diários", **publicados em português em 30/12/2026** por decisão do Mateus ("Os 150"), inclusive os 32 que eu tinha separado. A tradução para o inglês está em `supabase/seed-content-batch-5-en.sql`, ainda não publicada.
 
-## Separados, e por quê
+## Os 32 que tratam de temas mais pesados
 
 O Lumi abre com a faixa Criança e a regra do briefing é não usar culpa, medo ou vergonha. Estes textos são coerentes com a teologia reformada, mas pesam para uma criança lendo sozinha ou tratam de doutrina em que igrejas discordam.
 
@@ -23,7 +23,6 @@ O Lumi abre com a faixa Criança e a regra do briefing é não usar culpa, medo 
 - 62: o texto fala de demônios e acusação, que não aparecem em Isaías 52:13-15.
 - 144 usa a mesma passagem de um devocional já publicado (Romanos 8:38-39), e 8 e 40 quase a mesma. Os textos são diferentes, então ficaram.
 - Cerca de 50 textos, quase todos do 73 em diante, começam repetindo o versículo, que o app já mostra na etapa anterior. Convém enxugar aos poucos e conferir a permissão de uso da NVI na revisão jurídica.
-- Falta a versão em inglês.
 
 A ordem do arquivo não é mantida: o app sorteia um devocional por dia do calendário.
 
