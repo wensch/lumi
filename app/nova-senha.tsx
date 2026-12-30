@@ -7,8 +7,8 @@ import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
 
 /**
- * Alvo do link de "esqueci minha senha", depois que useAuthDeepLink
- * detecta type=recovery no fragment e RootNavigation redireciona pra cá
+ * Alvo do link de "esqueci minha senha", depois que useAuthDeepLink troca
+ * o código (evento PASSWORD_RECOVERY) e RootNavigation redireciona pra cá
  * (tem prioridade sobre onboarding/tabs enquanto isPasswordRecovery for
  * true). Ao salvar com sucesso, updatePassword zera isPasswordRecovery e
  * RootNavigation volta a decidir a rota normalmente.

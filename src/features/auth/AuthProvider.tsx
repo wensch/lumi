@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
-  useAuthDeepLink(setIsPasswordRecovery);
+  useAuthDeepLink();
 
   useEffect(() => {
     supabase.auth
@@ -40,6 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // Sobe junto com a sessão: senão o app navegaria para as abas antes de pedir a senha nova.
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
       setSession(nextSession);
       // Sessão expirada ou revogada também encerra a conta neste aparelho: lembretes locais não ficam.
       if (event === 'SIGNED_OUT') cancelDailyReminder().catch(() => {});

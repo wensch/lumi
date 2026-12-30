@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import './webCrypto';
 import { createClient } from '@supabase/supabase-js';
+import { sessionStorage } from './sessionStorage';
 import type { Database } from './types';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -14,7 +15,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: AsyncStorage,
+    storage: sessionStorage,
+    // O link do e-mail traz um código que só vale no aparelho que pediu o login (ver useAuthDeepLink).
+    flowType: 'pkce',
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
