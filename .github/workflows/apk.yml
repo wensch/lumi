@@ -1,13 +1,21 @@
 name: Build APK
 
+# Push só compila e guarda o APK como artefato do build: NÃO publica nada.
+# Publicar a release "apk-latest" (que avisa os aparelhos instalados) é sempre manual e só a partir da
+# branch padrão: Actions > Build APK > Run workflow > marcar "publicar".
 on:
   push:
     branches: [main, fase-1-mvp, 'claude/**', 'ccr-*']
     paths-ignore: ['docs/**', 'supabase/**', 'site/**', '**/*.md']
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar na release apk-latest (quem tem o app recebe o aviso de atualização)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -130,22 +138,35 @@ jobs:
       - name: Show signing certificate
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i "SHA-256" || true
+          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -iE "SHA-(1|256)" || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: Lumi-apk
           path: android/app/build/outputs/apk/release/app-release.apk
 
+  publish:
+    needs: apk
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publicar &&
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Lumi-apk
+
       # Release fixa "apk-latest": abra a página no celular e baixe o APK.
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk Lumi.apk
+          mv app-release.apk Lumi.apk
           # A API do GitHub às vezes responde 500 ao apagar/criar release; tenta de novo antes de falhar.
           for attempt in 1 2 3 4; do
-            gh release delete apk-latest --cleanup-tag --yes || true
+            gh release delete apk-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
             if gh release create apk-latest Lumi.apk \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
               --title "Lumi (APK mais recente)" \

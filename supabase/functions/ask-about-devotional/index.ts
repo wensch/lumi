@@ -224,7 +224,9 @@ Deno.serve(async (req) => {
     .trim();
 
   if (!answer) {
-    console.warn(`Gemini respondeu sem texto (steps: ${modelSteps.map((step) => step.type).join(',')}).`);
+    console.warn(
+      `Gemini respondeu sem texto (steps: ${modelSteps.map((step) => step.type).join(',')}).`,
+    );
     return jsonResponse({ error: 'Não foi possível responder agora.' }, 502);
   }
 
