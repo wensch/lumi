@@ -22,9 +22,8 @@ O que você encontra:
 • Desafios: metas curtas para fazer sozinho ou com amigos, sem ranking.
 • Círculos: compartilhe pedidos de oração e ore por quem você ama, só entre convidados.
 • Guarda-roupa do Lumi: novos itens conforme você caminha.
-• Dúvidas sobre o texto: pergunte à inteligência artificial sobre a passagem do dia. Ela explica o texto e não substitui sua igreja nem seu pastor.
 
-Suas reflexões são só suas: ninguém mais as vê no app, e elas não vão para a inteligência artificial.
+Suas reflexões são só suas: ninguém mais as vê no app.
 
 O Lumi é gratuito e não tem anúncios.
 
@@ -50,9 +49,8 @@ What you will find:
 • Challenges: short goals to do alone or with friends, no ranking.
 • Circles: share prayer requests and pray for people you love, by invitation only.
 • Lumi's wardrobe: new items as you go.
-• Questions about the text: ask artificial intelligence about today's passage. It explains the text and does not replace your church or your pastor.
 
-Your reflections are yours alone: no one else sees them in the app, and they are not sent to artificial intelligence.
+Your reflections are yours alone: no one else sees them in the app.
 
 Lumi is free and has no ads.
 
@@ -82,7 +80,6 @@ Rascunho a partir da política de privacidade e do código. Confira no Play Cons
 | Nome e e-mail do responsável | consentimento, só para crianças | só para crianças |
 | Reflexões | funcionamento | não |
 | Pedidos de oração | funcionamento (círculos) | não |
-| Pergunta à inteligência artificial | funcionamento; processada pelo Google | não |
 | Interações no app | funcionamento e análise | sim |
 | Relatório de erros | análise, sem identificar a pessoa | sim |
 | Identificador para avisos | notificações dos círculos | não |
@@ -94,9 +91,9 @@ Exclusão de conta: a loja pede também um endereço na web. A política explica
 ## O que a loja exige e ainda falta
 
 1. **Site no ar: feito em 30/12/2026.** Política em https://lumi.mawen.app/privacidade/ (inglês em /privacy/) e termos em https://lumi.mawen.app/termos/ (inglês em /terms/). A pasta `site/` é publicada na Vercel à mão; push não publica.
-2. **Bloquear e denunciar pessoas: pronto no código.** Nos círculos e nos desafios com amigos, como pede a [regra de conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en). Falta aplicar a migration 00040 no banco e testar no celular.
-3. **Recursos para crianças.** Decidido em 30/12/2026: o app sai com a faixa "Criança". A [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) então exige, antes do lançamento, lembrete de segurança online e controle de um adulto sobre os recursos sociais. Pronto no código (migration 00040): PIN do responsável, três chaves que começam desligadas e aviso de segurança antes do primeiro uso. Falta aplicar no banco e testar no celular. No Play Console, declare as faixas etárias atendidas e os recursos sociais na classificação de conteúdo.
-4. **Inteligência artificial e menores.** Os [termos do Gemini](https://ai.google.dev/gemini-api/terms) não permitem uso em app que menores de 18 anos provavelmente acessam. Decisão pendente: desligar a pergunta à IA na primeira versão.
+2. **Bloquear e denunciar pessoas: pronto no código.** Nos círculos e nos desafios com amigos, como pede a [regra de conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en). Banco atualizado em 30/12/2026 (migration 00040). Falta testar no celular.
+3. **Recursos para crianças.** Decidido em 30/12/2026: o app sai com a faixa "Criança". A [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) então exige, antes do lançamento, lembrete de segurança online e controle de um adulto sobre os recursos sociais. Pronto no código (migration 00040): PIN do responsável, três chaves que começam desligadas e aviso de segurança antes do primeiro uso. Banco atualizado em 30/12/2026. Falta testar no celular. No Play Console, declare as faixas etárias atendidas e os recursos sociais na classificação de conteúdo.
+4. **Inteligência artificial e menores.** Os [termos do Gemini](https://ai.google.dev/gemini-api/terms) não permitem uso em app que menores de 18 anos provavelmente acessam. Decidido em 30/12/2026: a pergunta à IA fica desligada para todos na primeira versão, no app e no servidor. Para religar, use outro serviço que aceite menores e devolva o assunto à política, aos termos, à ficha e a esta tabela de dados.
 5. **Pacote de loja (AAB) com chave própria.** O build atual é um APK assinado com a chave de teste. A versão da loja deve ser gerada **sem** `EXPO_PUBLIC_BUILD_NUMBER`: assim o aviso de "baixar nova versão" pelo GitHub some, porque na loja só a Play Store pode atualizar o app.
 6. **Nome do pacote.** `com.lumi.app` não pode mudar depois de publicado. Confirme no Play Console se está livre antes de fechar o nome.
 7. **Conta e teste.** Conta pessoal nova precisa de [12 testadores por 14 dias seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de ir para produção.

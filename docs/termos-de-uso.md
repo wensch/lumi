@@ -6,7 +6,6 @@ Atualizados em 30/12/2026
 
 - O Lumi ajuda você a manter um momento diário com a Bíblia. Ele não substitui a igreja, um pastor nem ajuda profissional.
 - Nos círculos, trate as pessoas com respeito. Conteúdo ofensivo pode ser removido e a conta, encerrada.
-- As respostas da inteligência artificial podem ter erros. Confira na Bíblia.
 - O que você escreve continua sendo seu.
 - Você pode excluir a conta quando quiser.
 
@@ -46,11 +45,7 @@ Você pode denunciar um conteúdo ou uma pessoa dentro do círculo e bloquear qu
 
 Analisamos as denúncias e podemos remover o conteúdo, suspender ou encerrar a conta de quem descumprir estes termos. Casos que envolvam crime podem ser comunicados às autoridades. Se você achar que erramos, escreva para o e-mail de contato e vamos rever.
 
-## 6. Inteligência artificial
-
-"Tirar uma dúvida sobre esse texto" usa um serviço de inteligência artificial do Google. A resposta é automática, pode conter erros e não tem autoridade espiritual. Compare com a Bíblia e converse com a sua igreja. Não escreva dados pessoais na pergunta. Se receber uma resposta ofensiva ou inadequada, avise pelo e-mail de contato.
-
-## 7. O que é seu e o que é do Lumi
+## 6. O que é seu e o que é do Lumi
 
 O que você escreve continua sendo seu. Você só nos autoriza a guardar esse texto e a mostrá-lo às pessoas com quem o compartilhou, pelo tempo necessário para o app funcionar.
 
@@ -58,22 +53,22 @@ O nome, o personagem, os desenhos e os textos do Lumi pertencem ao Lumi ou a que
 
 Os textos bíblicos vêm da YouVersion e pertencem às editoras de cada tradução. Eles seguem as regras delas.
 
-## 8. Funcionamento
+## 7. Funcionamento
 
 Fazemos o possível para o Lumi funcionar bem, mas ele pode ficar fora do ar, mudar ou deixar de ter alguma função. Se decidirmos encerrar o app, avisaremos com antecedência para você guardar o que quiser.
 
-## 9. Responsabilidade
+## 8. Responsabilidade
 
-Respondemos pelo que a lei determina, e nada aqui diminui os seus direitos de consumidor. Dentro desse limite, não respondemos pelo que outras pessoas publicam nos círculos, por falhas de serviços de terceiros ou da sua internet, nem por decisões tomadas só com base em uma resposta da inteligência artificial.
+Respondemos pelo que a lei determina, e nada aqui diminui os seus direitos de consumidor. Dentro desse limite, não respondemos pelo que outras pessoas publicam nos círculos nem por falhas de serviços de terceiros ou da sua internet.
 
-## 10. Encerrar a conta
+## 9. Encerrar a conta
 
 Você pode excluir a conta e os dados em Configurações > Conta > Excluir minha conta e meus dados, ou pelo e-mail de contato. A Política de Privacidade explica o que é apagado e em quanto tempo.
 
-## 11. Mudanças e lei aplicável
+## 10. Mudanças e lei aplicável
 
 Se mudarmos algo importante, avisaremos no app antes de a mudança valer. Estes termos seguem as leis do Brasil, e você pode recorrer à Justiça da cidade onde mora.
 
-## 12. Contato
+## 11. Contato
 
 Escreva para wensch22@gmail.com.

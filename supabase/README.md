@@ -81,7 +81,7 @@ A `00013_security_and_streak_hardening.sql` fecha a escrita direta do cliente em
 conquistas, passa a validar e gravar o fuso do usuário (`set_user_timezone`) e deixa
 `complete_devotional_session` idempotente. É segura de aplicar com o app antigo no ar.
 A `00014_ai_quota_and_reflection_clear.sql` cria o limite diário de perguntas à IA (15 por dia,
-função `consume_ai_quota`, usada pela edge function `ask-about-devotional`) e a função
+função `consume_ai_quota`; a edge function `ask-about-devotional` está desligada desde 30/12/2026) e a função
 `clear_session_reflection`, usada pelo botão de apagar reflexão no histórico. Depois de aplicá-la,
 reimplante a edge function para o limite passar a valer (sem a função no banco, a edge function
 segue sem limite em vez de quebrar).

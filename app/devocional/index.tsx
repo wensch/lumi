@@ -28,7 +28,7 @@ import {
 import { ACHIEVEMENT_ICONS, isKnownAchievement } from '@/features/achievements';
 import { useReadAloud } from '@/features/audio';
 import { cancelTodaysReminders } from '@/features/notifications';
-import { useAskAboutDevotional, useDevotional } from '@/features/devotional';
+import { AI_QUESTIONS_ENABLED, useAskAboutDevotional, useDevotional } from '@/features/devotional';
 import { useVersePassage, verseVersionId } from '@/features/bible';
 import { formatPassageReference } from '@/features/plans/passageReference';
 import {
@@ -188,7 +188,8 @@ export default function DevocionalScreen() {
   const steps = useMemo(() => (content ? buildSteps(content) : []), [content]);
   const currentStep = steps[stepIndex];
   const isLastStep = stepIndex === steps.length - 1;
-  const canAsk = currentStep?.kind === 'verse' || currentStep?.kind === 'text';
+  const canAsk =
+    AI_QUESTIONS_ENABLED && (currentStep?.kind === 'verse' || currentStep?.kind === 'text');
 
   const isVerseStep = currentStep?.kind === 'verse';
   const {
