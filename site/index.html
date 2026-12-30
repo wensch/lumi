@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Um momento por dia com a Bíblia, no seu ritmo." />
+    <link rel="icon" href="/icone.png" />
     <title>Lumi</title>
     <style>
       body {
@@ -22,6 +24,13 @@
         text-align: center;
         padding: 24px;
       }
+      .icon {
+        display: block;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 20px;
+        border-radius: 28px;
+      }
       h1 {
         font-size: 44px;
         margin: 0 0 8px;
@@ -30,7 +39,7 @@
         font-size: 18px;
         margin: 0 0 20px;
       }
-      a {
+      .btn {
         display: inline-block;
         background: #b5ccff;
         color: #264a35;
@@ -40,13 +49,30 @@
         font-weight: 700;
         text-decoration: none;
       }
+      nav {
+        margin-top: 32px;
+        font-size: 15px;
+      }
+      nav a {
+        display: inline-block;
+        padding: 12px 10px;
+        color: inherit;
+      }
+      * {
+        box-sizing: border-box;
+      }
     </style>
   </head>
   <body>
     <main>
-      <h1>Lumi 🐑</h1>
+      <img class="icon" src="/icone.png" alt="" width="120" height="120" />
+      <h1>Lumi</h1>
       <p>Um momento por dia com a Bíblia, no seu ritmo.</p>
-      <a href="https://github.com/wensch/lumi/releases/tag/apk-latest">Baixar o app</a>
+      <a class="btn" href="https://github.com/wensch/lumi/releases/tag/apk-latest">Baixar o app</a>
+      <nav>
+        <a href="/privacidade/">Privacidade</a>
+        <a href="/termos/">Termos de uso</a>
+      </nav>
     </main>
   </body>
 </html>

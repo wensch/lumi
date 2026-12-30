@@ -3,10 +3,10 @@ import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * Página que recebe o link de convite (site/entrar, publicada em gh-pages). Ela abre o app com
+ * Página que recebe o link de convite (site/entrar, publicada em lumi.mawen.app). Ela abre o app com
  * lumi://entrar?codigo=XXXX, ou leva ao download se o app não estiver instalado.
  */
-export const INVITE_PAGE = 'https://wensch.github.io/lumi/entrar/';
+export const INVITE_PAGE = 'https://lumi.mawen.app/entrar/';
 
 const PENDING_INVITE_KEY = 'lumi.pendingInvite';
 const INVITE_CODE_PATTERN = /^[A-Z0-9]{4,12}$/;

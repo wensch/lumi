@@ -93,9 +93,9 @@ Exclusão de conta: a loja pede também um endereço na web. A política já exp
 
 ## O que a loja exige e ainda falta
 
-1. **Site no ar.** Política e termos precisam abrir num endereço público. Em 30/12/2026 o GitHub informava que o Pages do repositório está desligado, então o link da política dentro do app não deve abrir.
+1. **Site no ar: feito em 30/12/2026.** Política em https://lumi.mawen.app/privacidade/ (inglês em /privacy/) e termos em https://lumi.mawen.app/termos/ (inglês em /terms/). A pasta `site/` é publicada na Vercel à mão; push não publica.
 2. **Bloquear pessoas nos círculos.** A [regra de conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en) pede denúncia e bloqueio dentro do app. O Lumi tem denúncia, e o criador do círculo pode remover membros, mas um membro não consegue bloquear outro. Precisa de uma migration.
-3. **Decidir sobre crianças.** Se o público incluir crianças, vale a [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en), que pede lembrete de segurança online e controle de um adulto sobre os recursos sociais. O app hoje tem a faixa "Criança" no cadastro, mas não tem esses recursos.
+3. **Recursos para crianças.** Decidido em 30/12/2026: o app sai com a faixa "Criança". A [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) então exige, antes do lançamento, lembrete de segurança online e controle de um adulto sobre os recursos sociais. O app ainda não tem esses recursos.
 4. **Pacote de loja (AAB) com chave própria.** O build atual é um APK assinado com a chave de teste. A versão da loja deve ser gerada **sem** `EXPO_PUBLIC_BUILD_NUMBER`: assim o aviso de "baixar nova versão" pelo GitHub some, porque na loja só a Play Store pode atualizar o app.
 5. **Nome do pacote.** `com.lumi.app` não pode mudar depois de publicado. Confirme no Play Console se está livre antes de fechar o nome.
 6. **Conta e teste.** Conta pessoal nova precisa de [12 testadores por 14 dias seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de ir para produção.

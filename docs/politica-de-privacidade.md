@@ -1,6 +1,6 @@
 # Política de Privacidade do Lumi
 
-Atualizada em 13/11/2026
+Atualizada em 30/12/2026
 
 ## Em poucas linhas
 
@@ -40,7 +40,8 @@ Não usamos anúncios, não vendemos dados e não fazemos rastreamento publicit�
 - **Supabase** (banco de dados e login): guarda os dados da sua conta. Os servidores ficam nos Estados Unidos. Ele e o Google guardam registros técnicos das conexões (endereço IP e horário).
 - **Google** (o Firebase, serviço que entrega os avisos no seu celular, e o Gemini, a inteligência artificial do Google que responde às perguntas).
 - **YouVersion** (leitura da Bíblia e login opcional): a aba Bíblia usa a plataforma da YouVersion, que trata os dados conforme a política dela.
-- **GitHub** (distribuição do app Android e hospedagem das páginas de convite e desta política): o GitHub vê o endereço IP (o número que identifica a conexão de quem acessa) de quem abre essas páginas (inclusive o código de um convite, que vai no endereço do link), e o app consulta o GitHub para saber se há versão nova.
+- **Vercel** (hospedagem das páginas de convite, dos termos e desta política): a Vercel vê o endereço IP (o número que identifica a conexão de quem acessa) de quem abre essas páginas, inclusive o código de um convite, que vai no endereço do link.
+- **GitHub** (distribuição da versão de teste do app Android): o GitHub vê o endereço IP de quem baixa o app por lá, e essa versão consulta o GitHub para saber se há versão nova.
 - **Voz do aparelho.** O botão de ouvir usa a voz do seu celular. Algumas vozes "mais naturais" precisam de internet e podem enviar o texto ao fabricante do sistema.
 
 Esses serviços usam os dados só para prestar o serviço ao Lumi. Quando os dados vão para fora do Brasil, isso acontece por serem necessários para o funcionamento do app, com os cuidados que a lei brasileira de proteção de dados (LGPD) exige.

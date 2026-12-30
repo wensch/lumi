@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
 import type { LanguageCode } from '@/i18n';
 
-const SITE_URL = 'https://wensch.github.io/lumi';
+const SITE_URL = 'https://lumi.mawen.app';
 
 /** Páginas publicadas a partir da pasta site/. */
 const LEGAL_PATHS = {
