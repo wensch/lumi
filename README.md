@@ -124,7 +124,8 @@ usadas — ficam para quando o conjunto de estados for expandido na Fase 2.
 `(auth)/index.tsx` tem login (email+senha), criação de conta e magic link
 num único formulário com toggle. `AuthProvider`
 (`src/features/auth/AuthProvider.tsx`) mantém a sessão via
-`supabase.auth`, persistida com AsyncStorage. O layout raiz redireciona
+`supabase.auth`, cifrada no SecureStore (`src/lib/supabase/sessionStorage.ts`).
+Os links de e-mail usam PKCE: só funcionam no aparelho que os pediu. O layout raiz redireciona
 automaticamente entre `(auth)` e `(tabs)` com base na sessão.
 
 Magic link e confirmação de email exigem a Redirect URL configurada no

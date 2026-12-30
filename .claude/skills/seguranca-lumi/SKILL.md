@@ -18,7 +18,7 @@ dados **íntimos**: privacidade vale mais que conveniência (briefing §15).
 - `google-services.json` não é segredo, mas a **chave de API do Firebase** deve ser restrita ao pacote
   `com.lumi.app` + SHA-1 no Google Cloud.
 - No CI: segredos só em `secrets`, nunca impressos (nem tamanhos de valores sensíveis, se evitável); permissões
-  mínimas do workflow; ações fixadas; **só a branch principal publica** o `apk-latest` (pendência antes das lojas).
+  mínimas do workflow; ações fixadas; publicar o `apk-latest` e o site é manual e só na branch padrão.
 
 ## 2. Entrada e validação (sempre no servidor)
 
@@ -33,10 +33,8 @@ dados **íntimos**: privacidade vale mais que conveniência (briefing §15).
 
 ## 3. Login, sessão e links
 
-- Pendências conhecidas (propor ao usuário antes das lojas): login por **PKCE** (`flowType: 'pkce'` +
-  `exchangeCodeForSession`) em vez de tokens no fragmento do deep link (hoje um link `lumi://` forjado pode
-  logar a pessoa na conta de outra); sessão no **SecureStore** (hoje AsyncStorage em texto puro; `allowBackup`
-  já está desligado); apagar conta e dados (exigência das lojas).
+- Login por **PKCE** e sessão no **SecureStore** desde 30/12/2026 (`src/lib/supabase`, `useAuthDeepLink`). Não volte a
+  aceitar `access_token` na URL nem a guardar a sessão no AsyncStorage; `allowBackup` segue desligado.
 - Nada de `setSession` com tokens vindos de qualquer URL sem checar o caminho esperado.
 
 ## 4. Banco
