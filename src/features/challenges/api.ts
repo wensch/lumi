@@ -19,6 +19,7 @@ export type ChallengeErrorCode =
   | 'too_many_created'
   | 'invite_full'
   | 'too_many_attempts'
+  | 'parental_control'
   | 'unknown';
 
 const KNOWN: ChallengeErrorCode[] = [
@@ -31,6 +32,7 @@ const KNOWN: ChallengeErrorCode[] = [
   'too_many_created',
   'invite_full',
   'too_many_attempts',
+  'parental_control',
 ];
 
 function errorCode(error: { message?: string } | null | undefined): ChallengeErrorCode {

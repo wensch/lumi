@@ -5,6 +5,12 @@ import { router } from 'expo-router';
 import { Button, Card, Screen, TextField } from '@/components';
 import { useAuth } from '@/features/auth';
 import { useProfile } from '@/features/onboarding';
+import {
+  EMPTY_GUARDIAN_PIN,
+  GuardianPinFields,
+  guardianPinProblem,
+  safetyApi,
+} from '@/features/safety';
 import { requestNotificationPermission, scheduleDailyReminder } from '@/features/notifications';
 import { supabase } from '@/lib/supabase';
 import type { AgeRange } from '@/lib/supabase';
@@ -19,10 +25,10 @@ const AGE_RANGE_KEYS: Record<AgeRange, string> = {
   senior: 'ageSenior',
 };
 
-type Step = 'name' | 'age' | 'consent' | 'time';
+type Step = 'name' | 'age' | 'consent' | 'pin' | 'time';
 
 /** Versão do texto de consentimento dos pais (guardada junto com o registro). */
-const CONSENT_VERSION = '2026-11';
+const CONSENT_VERSION = '2026-12';
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export default function OnboardingScreen() {
@@ -42,11 +48,12 @@ export default function OnboardingScreen() {
   const [ageRange, setAgeRange] = useState<AgeRange | null>(null);
   // Criança: um dos pais ou responsável precisa consentir antes de terminar o cadastro (LGPD, art. 14).
   const steps: Step[] =
-    ageRange === 'kid' ? ['name', 'age', 'consent', 'time'] : ['name', 'age', 'time'];
+    ageRange === 'kid' ? ['name', 'age', 'consent', 'pin', 'time'] : ['name', 'age', 'time'];
   const step: Step = steps[stepIndex];
   const [guardianName, setGuardianName] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
+  const [guardianPin, setGuardianPin] = useState(EMPTY_GUARDIAN_PIN);
   const [preferredTime, setPreferredTime] = useState(new Date(2000, 0, 1, 8, 0));
   const [showPicker, setShowPicker] = useState(Platform.OS === 'ios');
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +88,15 @@ export default function OnboardingScreen() {
       }
       if (!consentChecked) {
         setError(t('onboarding.consentCheckRequired'));
+        return;
+      }
+      setStepIndex(stepIndex + 1);
+      return;
+    }
+    if (step === 'pin') {
+      const problem = guardianPinProblem(guardianPin);
+      if (problem) {
+        setError(t(`safety.errors.${problem}`));
         return;
       }
       setStepIndex(stepIndex + 1);
@@ -123,6 +139,14 @@ export default function OnboardingScreen() {
         });
         if (consentError) {
           setError(t('onboarding.consentFailed'));
+          return;
+        }
+        // 'pin_exists': uma tentativa anterior criou o PIN e falhou depois; segue o cadastro.
+        const pinFailure = guardianPin.birthDate
+          ? await safetyApi.createPin(guardianPin.pin, guardianPin.birthDate)
+          : 'unknown';
+        if (pinFailure && pinFailure !== 'pin_exists') {
+          setError(t(`safety.errors.${pinFailure}`));
           return;
         }
       }
@@ -248,6 +272,20 @@ export default function OnboardingScreen() {
               variant="ghost"
               label={t('settings.privacyPolicy')}
               onPress={() => void openPrivacyPolicy(language)}
+            />
+          </>
+        ) : null}
+
+        {step === 'pin' ? (
+          <>
+            <Text style={theme.typography.heading}>{t('safety.pinTitle')}</Text>
+            <Text style={styles.helperText}>{t('safety.pinBody')}</Text>
+            <GuardianPinFields
+              value={guardianPin}
+              onChange={(next) => {
+                setGuardianPin(next);
+                setError(null);
+              }}
             />
           </>
         ) : null}

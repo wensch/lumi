@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { Button, Screen, ScreenHeader, Section } from '@/components';
 import { openPrivacyPolicy, openTermsOfUse } from '@/lib/legal';
 import { DeleteAccountPanel } from '@/features/account';
 import { useAuth } from '@/features/auth';
 import { VoicePicker } from '@/features/audio';
+import { BlockedUsersSection, useSafety } from '@/features/safety';
 import { useNotificationPreferences } from '@/features/settings';
 import { CURRENT_BUILD, useAppUpdate } from '@/features/updates';
 import { hasNotificationPermission, requestNotificationPermission } from '@/features/notifications';
@@ -33,6 +35,7 @@ export default function ConfiguracoesScreen() {
   const styles = getStyles(theme);
   const { t, language, setLanguage } = useTranslation();
   const { session, signOut } = useAuth();
+  const { isKid } = useSafety();
   const {
     remindersEnabled,
     preferredTime,
@@ -182,6 +185,18 @@ export default function ConfiguracoesScreen() {
           />
         ) : null}
       </Section>
+
+      {isKid ? (
+        <Section label={t('safety.controlsTitle')}>
+          <Button
+            variant="secondary"
+            label={t('safety.openControls')}
+            onPress={() => router.push('/controle-dos-pais')}
+          />
+        </Section>
+      ) : null}
+
+      <BlockedUsersSection />
 
       <Section label={t('settings.voice')}>
         <VoicePicker />

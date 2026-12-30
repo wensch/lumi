@@ -39,6 +39,8 @@ export type ChallengeInvitePreview = {
 
 /** Uma pessoa do grupo do desafio: só nome e andamento. */
 export type ChallengeGroupMember = {
+  /** Vem da migration 00040 em diante; serve para bloquear a pessoa. */
+  user_id?: string;
   name: string;
   is_me: boolean;
   status: 'active' | 'completed' | 'expired' | 'abandoned' | 'none';

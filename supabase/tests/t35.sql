@@ -18,7 +18,7 @@ select public.record_parental_consent(E'Maria⁦ Souza', 'mae@exemplo.com', 'v1'
 select public.record_parental_consent('Maria Souza', 'mae@exemplo.com', 'v1');
 select public.complete_onboarding('Ana', 'kid', '08:00');
 select age_range from public.profiles where id = :A;
-\echo '== adulto não exige consentimento (esperado: sem erro; adult)'
+\echo '== criança não vira adulto pela própria conta (desde a 00040; esperado: parental_control; kid)'
 select public.complete_onboarding('Ana', 'adult', '08:00');
 select age_range from public.profiles where id = :A;
 \echo '== ninguém lê a tabela direto (esperado: permission denied)'

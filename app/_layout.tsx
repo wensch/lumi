@@ -21,6 +21,7 @@ import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
 import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
 import { Button, LoadingScreen, Screen } from '@/components';
 import { AuthProvider, useAuth } from '@/features/auth';
+import { SafetyProvider } from '@/features/safety';
 import { ProfileProvider, useProfile, useTimezoneSync } from '@/features/onboarding';
 import {
   configureNotificationHandler,
@@ -81,10 +82,12 @@ export default function RootLayout() {
             <YouVersionDataProvider appKey={youVersionAppKey ?? ''}>
               <AuthProvider>
                 <ProfileProvider>
-                  <LumiOutfitProvider>
-                    <ThemedStatusBar />
-                    <RootNavigation />
-                  </LumiOutfitProvider>
+                  <SafetyProvider>
+                    <LumiOutfitProvider>
+                      <ThemedStatusBar />
+                      <RootNavigation />
+                    </LumiOutfitProvider>
+                  </SafetyProvider>
                 </ProfileProvider>
               </AuthProvider>
             </YouVersionDataProvider>

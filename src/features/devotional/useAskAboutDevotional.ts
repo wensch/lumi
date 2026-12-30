@@ -4,6 +4,13 @@ import { supabase } from '@/lib/supabase';
 import { getCurrentLanguage, translate } from '@/i18n';
 
 /**
+ * Desligada na primeira versão: os termos do Gemini não permitem uso em app que menores de 18 anos
+ * provavelmente acessam. A função ask-about-devotional do servidor também só recusa. Para religar,
+ * troque de serviço e devolva o assunto à política, aos termos e à ficha da loja.
+ */
+export const AI_QUESTIONS_ENABLED: boolean = false;
+
+/**
  * Pergunta sobre o texto bíblico/devocional do dia, respondida por IA
  * ancorada só no conteúdo editorial aprovado daquela sessão (nunca a IA
  * "soltando" um versículo ou doutrina por conta própria — §11.3). Roda

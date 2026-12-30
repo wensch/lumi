@@ -81,7 +81,7 @@ A `00013_security_and_streak_hardening.sql` fecha a escrita direta do cliente em
 conquistas, passa a validar e gravar o fuso do usuário (`set_user_timezone`) e deixa
 `complete_devotional_session` idempotente. É segura de aplicar com o app antigo no ar.
 A `00014_ai_quota_and_reflection_clear.sql` cria o limite diário de perguntas à IA (15 por dia,
-função `consume_ai_quota`, usada pela edge function `ask-about-devotional`) e a função
+função `consume_ai_quota`; a edge function `ask-about-devotional` está desligada desde 30/12/2026) e a função
 `clear_session_reflection`, usada pelo botão de apagar reflexão no histórico. Depois de aplicá-la,
 reimplante a edge function para o limite passar a valer (sem a função no banco, a edge function
 segue sem limite em vez de quebrar).
@@ -175,6 +175,9 @@ política de privacidade, agendada por pg_cron todo dia às 03:17 UTC). A `00038
 aspas curvas, crases e tokens nos relatórios de erro. Teste: `t34.sql`.
 A `00039_parental_consent.sql` guarda o consentimento dos pais para a faixa 'Criança' (`parental_consents`,
 `record_parental_consent`) e faz `complete_onboarding` recusar 'kid' sem ele. Teste: `t35.sql`.
+A `00040_child_safety_and_blocks.sql` cria o controle dos pais (`parental_controls`, PIN com hash, três chaves desligadas por
+padrão para 'kid', valendo por gatilho e por `is_circle_member`), impede a criança de trocar a própria faixa etária e cria o
+bloqueio de pessoas (`user_blocks`, `block_user`, `unblock_user`, `my_blocked_users`). Teste: `t36.sql`.
 A função de servidor `delete-account` (supabase/functions/delete-account) exclui a conta de quem chama; só a publique depois
 da 00036. O botão está em Configurações > Conta (src/features/account).
 Os cenários de teste (Postgres 16 local, sem tocar o projeto real) estão em `supabase/tests/`.

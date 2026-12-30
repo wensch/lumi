@@ -95,10 +95,6 @@
           <li>Only you see what you write in your reflections. You can delete them in the app.</li>
           <li>Prayer requests are seen only by the members of the circle where you shared them.</li>
           <li>
-            If you ask the artificial intelligence a question, the question and the devotional text
-            go to Google.
-          </li>
-          <li>
             To delete your account and data, use Settings &gt; Account in the app or write to the
             contact e-mail.
           </li>
@@ -127,7 +123,10 @@
         </li>
         <li>
           <strong>Parental consent (children only).</strong> The name and e-mail of the parent or
-          guardian who authorizes, the date and the version of the consent text.
+          guardian who authorizes, the date and the version of the consent text. We also keep the
+          guardian's PIN in scrambled form (the number cannot be read) and what they allowed. The
+          date of birth asked when creating the PIN only checks that the person authorizing is an
+          adult; we do not keep it.
         </li>
         <li>
           <strong>Your activity.</strong> Devotionals started and finished, streak, XP,
@@ -136,7 +135,7 @@
         <li>
           <strong>Your reflections.</strong> The text you write at the end of the devotional is
           private: only you can see it. You can delete each reflection in your history. It is not
-          part of the metrics and is not sent to artificial intelligence.
+          part of the metrics.
         </li>
         <li>
           <strong>Circles.</strong> The circle name, your name as other members see it, the prayer
@@ -148,14 +147,6 @@
           <strong>Challenge invites.</strong> People doing the same challenge with you see your name
           and the challenge progress (a count only, and whether it is finished). Whoever receives
           the invite code sees, before accepting, your name and the challenge.
-        </li>
-        <li>
-          <strong>Questions to artificial intelligence.</strong> If you use &quot;Ask about this
-          text&quot;, we send your question (up to 500 characters) and that day&#x27;s devotional
-          text to the Gemini service from Google to generate the answer. Lumi does not store the
-          question or the answer; it stores only a daily count (at most 15 questions per day).
-          Google may keep the question and the answer for a while, under the rules of the Gemini
-          service. Do not write personal or sensitive data in the question.
         </li>
         <li>
           <strong>Phone notifications.</strong> The device identifier for notifications (Firebase
@@ -175,7 +166,8 @@
         <li>
           <strong>Abuse protection.</strong> We keep wrong invite-code attempts for 1 day, to
           prevent guessing. If a circle creator removes you, we keep that ban while the circle
-          exists.
+          exists. If you block someone, we keep that block to hide you from each other; the person
+          is not told.
         </li>
         <li>
           <strong>Error reports.</strong> When the app fails, we send the error without identifying
@@ -196,8 +188,7 @@
           the United States. It and Google keep technical connection logs (IP address and time).
         </li>
         <li>
-          <strong>Google</strong> (Firebase, the service that delivers notifications to your phone,
-          and Gemini, Google&#x27;s artificial intelligence that answers the questions).
+          <strong>Google</strong> (Firebase, the service that delivers notifications to your phone).
         </li>
         <li>
           <strong>YouVersion</strong> (Bible reading and optional sign-in): the Bible tab uses the
@@ -237,7 +228,6 @@
         <li>
           Device notification identifiers: 30 days after becoming inactive (or 180 days unused).
         </li>
-        <li>Daily count of artificial intelligence questions: 7 days.</li>
         <li>Abandoned or expired challenges: 180 days (finished ones stay).</li>
         <li>Moderation reports: 12 months.</li>
       </ul>
@@ -270,9 +260,9 @@
       <h2>6. Security</h2>
       <p>
         We use a protected connection (the browser padlock), per-account access control (each person
-        reads only their own data and what is shared with them), abuse limits, and we keep the
-        artificial intelligence key on the server only. No system is completely secure; if there is
-        an incident that may affect you, we will notify you as the law requires.
+        reads only their own data and what is shared with them) and abuse limits. No system is
+        completely secure; if there is an incident that may affect you, we will notify you as the
+        law requires.
       </p>
       <h2>7. Children and teenagers</h2>
       <p>
@@ -280,6 +270,12 @@
         entering their own name and e-mail and ticking the authorization. We keep that name, that
         e-mail, the date and the version of the consent text. The guardian can ask, through the
         contact e-mail, to see, correct or delete the child&#x27;s data.
+      </p>
+      <p>
+        Features with other people (circles, writing in circles and challenges with friends) start
+        turned off in a child account. Only the guardian, with their PIN, can turn each one on or
+        off, in Settings &gt; Parental controls. The child also reads an online safety notice before
+        using them.
       </p>
       <p>
         Teenagers and other minors under 18: please ask a parent or guardian to read this policy and

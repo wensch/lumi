@@ -524,6 +524,7 @@ export const en: TranslationSchema = {
       closeDone: 'Close',
     },
     errors: {
+      parental_control: 'A parent or guardian must allow this in the parental controls.',
       invite_full: 'This group is full (up to 8 people).',
       too_many_attempts: 'Too many attempts in a row. Try again later.',
       invalid_input: 'Check the challenge name and goal and try again.',
@@ -628,6 +629,80 @@ export const en: TranslationSchema = {
     dayDoneLine: 'Day {{day}} of {{days}} of the plan "{{title}}" ✓',
     completedLine: 'Plan "{{title}}" completed! 🎉',
   },
+  safety: {
+    lockedTitle: 'Ask a parent or guardian',
+    lockedBody: {
+      circles:
+        'Circles connect you with other people. The person who takes care of you must allow it.',
+      challenges:
+        'Doing challenges with friends connects you with other people. The person who takes care of you must allow it.',
+    },
+    openControls: 'Parental controls',
+    loadError: "Couldn't load the parental controls. Check your internet and try again.",
+    noticeTitle: 'Before you talk to other people',
+    noticeTips: {
+      people:
+        'Only join groups of people you and your family know in real life. Online, someone can lie about who they are.',
+      data: "Don't share your full name, address, phone, school or passwords.",
+      meet: 'Never arrange to meet someone you only know from the internet.',
+      tell: 'If something makes you scared or uncomfortable, tell an adult you trust. You can also block and report.',
+    },
+    noticeAccept: 'Got it',
+    reminder:
+      "Remember: don't write your address, phone, school or passwords. If something bothers you, tell an adult you trust.",
+    controlsTitle: 'Parental controls',
+    controlsIntro:
+      'Choose what the child can use with other people. Everything starts off, and any change asks for the guardian PIN.',
+    onlyKids: 'Parental controls only apply to child accounts.',
+    features: {
+      circles: {
+        label: 'Join circles',
+        hint: 'Join with a code, see the people and prayer requests, cheer and pray.',
+      },
+      sharing: {
+        label: 'Write in circles',
+        hint: 'Post prayer requests, create circles and circle challenges.',
+      },
+      challenges: {
+        label: 'Challenges with friends',
+        hint: "Invite and accept invites. The group sees the child's name and challenge progress.",
+      },
+    },
+    pinTitle: 'Guardian PIN',
+    pinBody:
+      "Create a 6-digit PIN the child doesn't know. It is the only way to allow circles and challenges with friends. The date of birth is only used to check who is authorizing, and we don't keep it.",
+    birthLabel: "Guardian's date of birth",
+    birthPick: 'Choose the date',
+    pinNew: 'PIN (6 digits)',
+    pinRepeat: 'Repeat the PIN',
+    pinLabel: 'Guardian PIN',
+    pinCreate: 'Create PIN',
+    save: 'Save',
+    saved: 'Saved.',
+    forgotPin:
+      'Forgot the PIN? Write, from the guardian e-mail given at sign-up, to the contact in the privacy policy.',
+    errors: {
+      birthRequired: "Choose the guardian's date of birth.",
+      pinLength: 'The PIN must have 6 digits.',
+      pinMismatch: 'The two PINs are different.',
+      not_allowed: "Couldn't create the PIN with these details.",
+      wrong_pin: 'Wrong PIN.',
+      locked: 'Too many attempts. Wait 15 minutes and try again.',
+      no_pin: 'Create the guardian PIN first.',
+      pin_exists: 'This account already has a PIN.',
+      unknown: "That didn't work right now. Try again.",
+    },
+    block: 'Block',
+    unblock: 'Unblock',
+    blocked: 'blocked',
+    blockTitle: 'Block {{name}}?',
+    blockBody:
+      "You will stop seeing each other's requests and getting each other's notices and invites. The person is not told. You can unblock in Settings.",
+    blockedTitle: 'Blocked people',
+    options: 'Options for {{name}}',
+    reportPersonTitle: 'Report {{name}}?',
+    actionError: "That didn't work right now. Try again.",
+  },
   circles: {
     title: 'Circles',
     intro:
@@ -716,6 +791,7 @@ export const en: TranslationSchema = {
       invalid_code: 'Code not found. Check it and try again.',
       invalid_body: 'Write a request of up to 280 letters.',
       circle_full: 'This circle is full (12 people).',
+      parental_control: 'A parent or guardian must allow this in the parental controls.',
       too_many_circles: "You're already in 5 circles.",
       too_many_attempts: 'Too many attempts. Try again in an hour.',
       rate_limited: "You've posted a lot today. Try again tomorrow.",

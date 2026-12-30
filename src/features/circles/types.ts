@@ -15,6 +15,7 @@ export type CircleMember = {
   is_me: boolean;
   did_today: boolean;
   cheered_by_me: boolean;
+  blocked_by_me?: boolean;
 };
 
 export type CircleDetail = {
@@ -31,6 +32,7 @@ export type CircleDetail = {
 export type PrayerRequest = {
   id: string;
   body: string;
+  author_id?: string;
   author_name: string;
   is_mine: boolean;
   prayed_count: number;

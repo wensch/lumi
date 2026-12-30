@@ -15,6 +15,7 @@ export type CircleErrorCode =
   | 'not_member'
   | 'not_found'
   | 'forbidden'
+  | 'parental_control'
   | 'unknown';
 
 const KNOWN_CODES: CircleErrorCode[] = [
@@ -29,6 +30,7 @@ const KNOWN_CODES: CircleErrorCode[] = [
   'not_member',
   'not_found',
   'forbidden',
+  'parental_control',
 ];
 
 export function circleErrorCode(error: { message?: string } | null | undefined): CircleErrorCode {
