@@ -469,6 +469,15 @@ export interface Database {
         };
         Returns: undefined;
       };
+      my_parental_controls: { Args: Record<string, never>; Returns: unknown };
+      create_parental_pin: { Args: { p_pin: string; p_birth_date: string }; Returns: unknown };
+      update_parental_controls: {
+        Args: { p_pin: string; p_circles: boolean; p_sharing: boolean; p_challenges: boolean };
+        Returns: unknown;
+      };
+      block_user: { Args: { p_user_id: string }; Returns: undefined };
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined };
+      my_blocked_users: { Args: Record<string, never>; Returns: unknown };
       record_parental_consent: {
         Args: { p_guardian_name: string; p_guardian_email: string; p_version: string };
         Returns: undefined;

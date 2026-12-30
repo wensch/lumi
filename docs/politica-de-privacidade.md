@@ -20,7 +20,7 @@ Quem cuida dos seus dados pessoais (o "controlador", na lei) é Wensch, respons�
 
 - **Conta.** Seu e-mail e a senha que você escolhe (a senha fica protegida no serviço de login; nós não a vemos). Se você entrar com a YouVersion, recebemos o e-mail da sua conta YouVersion. Serve para criar e acessar a sua conta.
 - **Perfil.** O nome que você escolhe, a faixa etária, o horário do lembrete, o fuso horário e o idioma. Serve para personalizar o app e o lembrete diário.
-- **Consentimento dos pais (só para crianças).** O nome e o e-mail do pai, mãe ou responsável que autoriza, a data e a versão do texto do consentimento.
+- **Consentimento dos pais (só para crianças).** O nome e o e-mail do pai, mãe ou responsável que autoriza, a data e a versão do texto do consentimento. Também guardamos o PIN do responsável de forma embaralhada (não dá para ler o número) e o que ele liberou. A data de nascimento pedida ao criar o PIN só confere se quem autoriza é adulto; não a guardamos.
 - **Seu uso.** Devocionais iniciados e concluídos, sequência de dias, XP, conquistas, itens do Lumi, planos de leitura e desafios (inclusive os que você mesmo cria).
 - **Suas reflexões.** O texto que você escreve ao final do devocional é privado: só você o vê. Você pode apagar cada reflexão no histórico. Ele não entra nas métricas e não é enviado à inteligência artificial.
 - **Círculos.** O nome do círculo, o seu nome para os outros membros, os pedidos de oração que você compartilha e os registros de "orei" e "torci". Isso só aparece para os membros do círculo. Se alguém denunciar um conteúdo, guardamos a denúncia (quem denunciou, quem foi denunciado e o motivo) para moderação.
@@ -29,7 +29,7 @@ Quem cuida dos seus dados pessoais (o "controlador", na lei) é Wensch, respons�
 - **Avisos no celular.** O identificador do aparelho para avisos (Firebase Cloud Messaging, do Google) e o seu idioma, para enviar os avisos dos círculos. O aviso leva o seu nome (ou o de quem agiu) e o nome do círculo, e passa pelo Google; nunca traz o texto de um pedido de oração.
 - **Métricas de uso.** O nome do evento e o dia (por exemplo "abriu o app" ou "concluiu um devocional"), ligados à sua conta, no máximo uma vez por dia. Nunca o conteúdo do que você escreve.
 - **Avisos dos círculos guardados.** Guardamos por 90 dias os avisos do círculo (quem orou ou torceu por você e quando), para você vê-los no app.
-- **Proteção contra abuso.** Guardamos por 1 dia as tentativas de código de convite errado, para impedir adivinhação. Se quem criou um círculo remover você, guardamos esse veto enquanto o círculo existir.
+- **Proteção contra abuso.** Guardamos por 1 dia as tentativas de código de convite errado, para impedir adivinhação. Se quem criou um círculo remover você, guardamos esse veto enquanto o círculo existir. Se você bloquear alguém, guardamos esse bloqueio para esconder um do outro; a pessoa não é avisada.
 - **Relatório de erros.** Quando o app falha, enviamos o erro sem identificar você, apagando o que estiver entre aspas duplas, aspas curvas ou crases, e-mails, links e códigos de acesso.
 - **No seu aparelho.** O app guarda localmente o login, o idioma, a aparência, a voz escolhida, os itens do Lumi que você escolheu, um marcador do aparelho para os avisos e convites ainda não abertos.
 
@@ -77,6 +77,8 @@ Usamos conexão protegida (o cadeado do navegador), controle de acesso por conta
 ## 7. Crianças e adolescentes
 
 Criança: para uma criança usar o Lumi, um dos pais ou o responsável legal precisa consentir no cadastro, informando o próprio nome e e-mail e marcando a autorização. Guardamos esse nome, esse e-mail, a data e a versão do texto do consentimento. O responsável pode pedir, pelo e-mail de contato, para ver, corrigir ou apagar os dados da criança.
+
+Os recursos com outras pessoas (círculos, escrever nos círculos e desafios com amigos) começam desligados na conta de criança. Só o responsável, com o PIN dele, pode ligar ou desligar cada um, em Configurações > Controle dos pais. A criança também lê um aviso de segurança online antes de usá-los.
 
 Adolescentes e demais menores de 18 anos: peça a um responsável para ler esta política e acompanhar o seu uso.
 

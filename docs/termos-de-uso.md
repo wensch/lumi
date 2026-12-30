@@ -42,7 +42,7 @@ Também não é permitido tentar invadir o app, burlar os limites ou usar robôs
 
 ## 5. Denúncia e moderação
 
-Você pode denunciar um conteúdo dentro do círculo. Quem publicou não fica sabendo quem denunciou. Quem criou o círculo pode remover um membro, e qualquer pessoa pode sair de um círculo quando quiser.
+Você pode denunciar um conteúdo ou uma pessoa dentro do círculo e bloquear quem quiser. Quem publicou não fica sabendo quem denunciou. Quem criou o círculo pode remover um membro, e qualquer pessoa pode sair de um círculo quando quiser.
 
 Analisamos as denúncias e podemos remover o conteúdo, suspender ou encerrar a conta de quem descumprir estes termos. Casos que envolvam crime podem ser comunicados às autoridades. Se você achar que erramos, escreva para o e-mail de contato e vamos rever.
 

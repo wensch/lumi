@@ -16,6 +16,7 @@ import {
   requestNotificationPermission,
 } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
+import { SafetyGate, useSafety } from '@/features/safety';
 import { LumiMascot } from '@/features/lumi';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
@@ -28,6 +29,7 @@ export default function CirculosScreen() {
   const { t } = useTranslation();
   const { circles, loading, error, refetch } = useCircles();
   const { session } = useAuth();
+  const { controls } = useSafety();
   const userId = session?.user.id ?? null;
   const { items: events, refresh: refreshEvents, markAllRead } = useCircleEvents();
   // Já tem permissão para avisos? Sem ela, oferecemos ativar (só para quem tem círculo).
@@ -115,125 +117,131 @@ export default function CirculosScreen() {
     <Screen>
       <ScreenHeader title={t('tabs.circles')} />
 
-      {loading ? (
-        <>
-          <Skeleton height={96} radius={theme.radius.lg} />
-          <Skeleton height={54} radius={18} />
-        </>
-      ) : error ? (
-        <Card style={styles.centeredCard}>
-          <Text style={[theme.typography.body, styles.centeredText]}>
-            {t('circles.unavailable')}
-          </Text>
-          <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
-        </Card>
-      ) : (
-        <>
-          {circles.length === 0 ? (
-            <FadeIn>
-              <Card style={styles.emptyCard}>
-                <LumiMascot mood="waiting" size={150} />
-                <Text style={[theme.typography.heading, styles.centeredText]}>
-                  {t('circles.emptyTitle')}
+      <SafetyGate feature="circles">
+        {loading ? (
+          <>
+            <Skeleton height={96} radius={theme.radius.lg} />
+            <Skeleton height={54} radius={18} />
+          </>
+        ) : error ? (
+          <Card style={styles.centeredCard}>
+            <Text style={[theme.typography.body, styles.centeredText]}>
+              {t('circles.unavailable')}
+            </Text>
+            <Button label={t('common.retry')} variant="ghost" onPress={refetch} />
+          </Card>
+        ) : (
+          <>
+            {circles.length === 0 ? (
+              <FadeIn>
+                <Card style={styles.emptyCard}>
+                  <LumiMascot mood="waiting" size={150} />
+                  <Text style={[theme.typography.heading, styles.centeredText]}>
+                    {t('circles.emptyTitle')}
+                  </Text>
+                  <Text style={[theme.typography.body, styles.mutedText, styles.centeredText]}>
+                    {t('circles.emptyBody')}
+                  </Text>
+                </Card>
+              </FadeIn>
+            ) : (
+              <>
+                <Text style={[theme.typography.caption, styles.mutedText]}>
+                  {t('circles.intro')}
                 </Text>
-                <Text style={[theme.typography.body, styles.mutedText, styles.centeredText]}>
-                  {t('circles.emptyBody')}
-                </Text>
+                {circles.map((circle, index) => (
+                  <FadeIn key={circle.id} delay={index * 60} rise={8}>
+                    <CircleCard circle={circle} theme={theme} />
+                  </FadeIn>
+                ))}
+              </>
+            )}
+
+            {events.length > 0 ? (
+              <Card style={styles.newsCard}>
+                <Text style={styles.newsTitle}>{t('circles.newsTitle')}</Text>
+                {events.slice(0, 5).map((event) => (
+                  <EventRow key={event.id} event={event} theme={theme} />
+                ))}
               </Card>
-            </FadeIn>
-          ) : (
-            <>
-              <Text style={[theme.typography.caption, styles.mutedText]}>{t('circles.intro')}</Text>
-              {circles.map((circle, index) => (
-                <FadeIn key={circle.id} delay={index * 60} rise={8}>
-                  <CircleCard circle={circle} theme={theme} />
-                </FadeIn>
-              ))}
-            </>
-          )}
+            ) : null}
 
-          {events.length > 0 ? (
-            <Card style={styles.newsCard}>
-              <Text style={styles.newsTitle}>{t('circles.newsTitle')}</Text>
-              {events.slice(0, 5).map((event) => (
-                <EventRow key={event.id} event={event} theme={theme} />
-              ))}
-            </Card>
-          ) : null}
+            {circles.length > 0 && !pushGranted ? (
+              <Card style={styles.newsCard}>
+                <Text style={theme.typography.bodyStrong}>{t('circles.pushPromptTitle')}</Text>
+                <Text style={[theme.typography.caption, styles.mutedText]}>
+                  {pushBlocked ? t('circles.pushPromptBlocked') : t('circles.pushPromptBody')}
+                </Text>
+                <Button
+                  label={
+                    pushBlocked ? t('settings.openSystemSettings') : t('circles.pushPromptAction')
+                  }
+                  variant="secondary"
+                  onPress={pushBlocked ? () => Linking.openSettings().catch(() => {}) : enablePush}
+                />
+              </Card>
+            ) : null}
 
-          {circles.length > 0 && !pushGranted ? (
-            <Card style={styles.newsCard}>
-              <Text style={theme.typography.bodyStrong}>{t('circles.pushPromptTitle')}</Text>
-              <Text style={[theme.typography.caption, styles.mutedText]}>
-                {pushBlocked ? t('circles.pushPromptBlocked') : t('circles.pushPromptBody')}
-              </Text>
+            <View style={styles.actions}>
+              {controls.sharing ? (
+                <Button
+                  label={t('circles.create')}
+                  variant={mode === 'create' ? 'secondary' : 'primary'}
+                  onPress={() => openMode('create')}
+                />
+              ) : null}
               <Button
-                label={
-                  pushBlocked ? t('settings.openSystemSettings') : t('circles.pushPromptAction')
-                }
-                variant="secondary"
-                onPress={pushBlocked ? () => Linking.openSettings().catch(() => {}) : enablePush}
+                label={t('circles.join')}
+                variant={mode === 'join' ? 'secondary' : 'ghost'}
+                onPress={() => openMode('join')}
               />
-            </Card>
-          ) : null}
+            </View>
 
-          <View style={styles.actions}>
-            <Button
-              label={t('circles.create')}
-              variant={mode === 'create' ? 'secondary' : 'primary'}
-              onPress={() => openMode('create')}
-            />
-            <Button
-              label={t('circles.join')}
-              variant={mode === 'join' ? 'secondary' : 'ghost'}
-              onPress={() => openMode('join')}
-            />
-          </View>
+            {mode === 'create' ? (
+              <Card style={styles.form}>
+                <TextField
+                  label={t('circles.nameLabel')}
+                  placeholder={t('circles.namePlaceholder')}
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={40}
+                  autoCapitalize="words"
+                />
+                {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
+                <Button
+                  label={working ? t('circles.working') : t('circles.createSubmit')}
+                  onPress={submitCreate}
+                  disabled={working || !name.trim()}
+                />
+              </Card>
+            ) : null}
 
-          {mode === 'create' ? (
-            <Card style={styles.form}>
-              <TextField
-                label={t('circles.nameLabel')}
-                placeholder={t('circles.namePlaceholder')}
-                value={name}
-                onChangeText={setName}
-                maxLength={40}
-                autoCapitalize="words"
-              />
-              {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
-              <Button
-                label={working ? t('circles.working') : t('circles.createSubmit')}
-                onPress={submitCreate}
-                disabled={working || !name.trim()}
-              />
-            </Card>
-          ) : null}
+            {mode === 'join' ? (
+              <Card style={styles.form}>
+                <TextField
+                  label={t('circles.codeLabel')}
+                  placeholder={t('circles.codePlaceholder')}
+                  value={code}
+                  onChangeText={(value) => setCode(value.toUpperCase())}
+                  maxLength={12}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                />
+                {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
+                <Button
+                  label={working ? t('circles.working') : t('circles.joinSubmit')}
+                  onPress={submitJoin}
+                  disabled={working || code.trim().length < 4}
+                />
+              </Card>
+            ) : null}
 
-          {mode === 'join' ? (
-            <Card style={styles.form}>
-              <TextField
-                label={t('circles.codeLabel')}
-                placeholder={t('circles.codePlaceholder')}
-                value={code}
-                onChangeText={(value) => setCode(value.toUpperCase())}
-                maxLength={12}
-                autoCapitalize="characters"
-                autoCorrect={false}
-              />
-              {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
-              <Button
-                label={working ? t('circles.working') : t('circles.joinSubmit')}
-                onPress={submitJoin}
-                disabled={working || code.trim().length < 4}
-              />
-            </Card>
-          ) : null}
-
-          <Text style={[theme.typography.caption, styles.mutedText, styles.centeredText]}>
-            {t('circles.limits')}
-          </Text>
-        </>
-      )}
+            <Text style={[theme.typography.caption, styles.mutedText, styles.centeredText]}>
+              {t('circles.limits')}
+            </Text>
+          </>
+        )}
+      </SafetyGate>
     </Screen>
   );
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, ProgressBar, TextField } from '@/components';
 import { InviteShare, normalizeInviteCode } from '@/features/circles';
+import { SafetyGate, useBlockUser, useSafety } from '@/features/safety';
 import { useTheme, type Theme } from '@/theme';
 import { useTranslation } from '@/i18n';
 import { challengesApi, type ChallengeErrorCode } from './api';
@@ -9,10 +10,17 @@ import { buildChallengeInviteLink } from './inviteLinks';
 import type { Challenge, ChallengeGroupMember, ChallengeInvitePreview } from './types';
 
 /** Quem faz o desafio junto: nome e andamento de cada pessoa (só a contagem do desafio). */
-function GroupList({ members }: { members: ChallengeGroupMember[] }) {
+function GroupList({
+  members,
+  onChanged,
+}: {
+  members: ChallengeGroupMember[];
+  onChanged: () => void;
+}) {
   const theme = useTheme();
   const styles = getStyles(theme);
   const { t } = useTranslation();
+  const blockUser = useBlockUser(onChanged);
 
   return (
     <View style={styles.group}>
@@ -43,6 +51,16 @@ function GroupList({ members }: { members: ChallengeGroupMember[] }) {
               progress={member.target > 0 ? member.progress / member.target : 0}
               accessibilityLabel={`${name}: ${progressText}`}
             />
+            {member.is_me || !member.user_id ? null : (
+              <Pressable
+                onPress={() => blockUser(member.user_id!, member.name)}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('safety.block')} ${member.name}`}
+                style={styles.blockButton}
+              >
+                <Text style={styles.blockLabel}>{t('safety.block')}</Text>
+              </Pressable>
+            )}
           </View>
         );
       })}
@@ -62,6 +80,8 @@ export function ChallengeInvite({ challenge }: { challenge: Challenge }) {
   const [loading, setLoading] = useState(false);
   const [members, setMembers] = useState<ChallengeGroupMember[]>([]);
   const busyRef = useRef(false);
+  const { controls } = useSafety();
+  const [reload, setReload] = useState(0);
 
   const groupSize = challenge.group_size ?? 0;
   // Recarrega a lista quando o grupo cresce ou o progresso muda (o cartão é refeito com os dados novos).
@@ -74,7 +94,7 @@ export function ChallengeInvite({ challenge }: { challenge: Challenge }) {
     return () => {
       cancelled = true;
     };
-  }, [challenge.id, challenge.progress, groupSize, code]);
+  }, [challenge.id, challenge.progress, groupSize, code, reload]);
 
   const invite = useCallback(async () => {
     if (busyRef.current) return;
@@ -90,9 +110,14 @@ export function ChallengeInvite({ challenge }: { challenge: Challenge }) {
     setCode(result.data);
   }, [challenge.id, t]);
 
+  // Criança sem liberação: não convida nem vê o grupo (o banco também barra).
+  if (!controls.challenges) return null;
+
   return (
     <View style={styles.wrapper}>
-      {members.length > 1 ? <GroupList members={members} /> : null}
+      {members.length > 1 ? (
+        <GroupList members={members} onChanged={() => setReload((count) => count + 1)} />
+      ) : null}
       {code ? (
         <View style={styles.sharePanel}>
           <Text style={styles.caption}>{t('challenges.invite.codeLabel')}</Text>
@@ -125,8 +150,17 @@ type ReceivedProps = {
   onAccepted: () => void | Promise<void>;
 };
 
-/** Convite recebido: mostra o desafio e quem convidou, e deixa aceitar. */
-export function ChallengeInviteCard({ code, onClose, onAccepted }: ReceivedProps) {
+/** Convite recebido. Menor de 18 anos passa antes pelo controle dos pais e pelo aviso de segurança. */
+export function ChallengeInviteCard(props: ReceivedProps) {
+  return (
+    <SafetyGate feature="challenges">
+      <ReceivedInvite {...props} />
+    </SafetyGate>
+  );
+}
+
+/** Mostra o desafio e quem convidou, e deixa aceitar. */
+function ReceivedInvite({ code, onClose, onAccepted }: ReceivedProps) {
   const theme = useTheme();
   const styles = getStyles(theme);
   const { t } = useTranslation();
@@ -272,6 +306,16 @@ const getStyles = (theme: Theme) =>
       justifyContent: 'space-between',
       alignItems: 'baseline',
       gap: theme.spacing.sm,
+    },
+    blockButton: {
+      minHeight: 44,
+      justifyContent: 'center',
+      alignSelf: 'flex-start',
+    },
+    blockLabel: {
+      ...theme.typography.caption,
+      color: theme.colors.ink,
+      textDecorationLine: 'underline',
     },
     caption: {
       ...theme.typography.caption,

@@ -530,6 +530,7 @@ export const pt = {
       closeDone: 'Fechar',
     },
     errors: {
+      parental_control: 'O responsável precisa liberar isso no controle dos pais.',
       invite_full: 'Este grupo já está cheio (até 8 pessoas).',
       too_many_attempts: 'Muitas tentativas seguidas. Tente de novo mais tarde.',
       invalid_input: 'Confira o nome e a meta do desafio e tente de novo.',
@@ -634,6 +635,79 @@ export const pt = {
     dayDoneLine: 'Dia {{day}} de {{days}} do plano "{{title}}" ✓',
     completedLine: 'Plano "{{title}}" concluído! 🎉',
   },
+  safety: {
+    lockedTitle: 'Peça a um responsável',
+    lockedBody: {
+      circles: 'Os círculos juntam você com outras pessoas. Quem cuida de você precisa liberar.',
+      challenges:
+        'Fazer desafios com amigos junta você com outras pessoas. Quem cuida de você precisa liberar.',
+    },
+    openControls: 'Controle dos pais',
+    loadError: 'Não foi possível carregar o controle dos pais. Confira a internet e tente de novo.',
+    noticeTitle: 'Antes de conversar com outras pessoas',
+    noticeTips: {
+      people:
+        'Fique só em grupos de gente que você e sua família conhecem na vida real. Na internet, alguém pode mentir sobre quem é.',
+      data: 'Não conte seu nome completo, endereço, telefone, escola nem senhas.',
+      meet: 'Nunca combine encontro com alguém que você só conhece pela internet.',
+      tell: 'Se algo te deixar com medo ou desconfortável, conte para um adulto de confiança. Você também pode bloquear e denunciar.',
+    },
+    noticeAccept: 'Entendi',
+    reminder:
+      'Lembre: não escreva endereço, telefone, escola nem senhas. Se algo te incomodar, conte para um adulto de confiança.',
+    controlsTitle: 'Controle dos pais',
+    controlsIntro:
+      'Escolha o que a criança pode usar com outras pessoas. Tudo começa desligado, e qualquer mudança pede o PIN do responsável.',
+    onlyKids: 'O controle dos pais vale só para contas de criança.',
+    features: {
+      circles: {
+        label: 'Participar de círculos',
+        hint: 'Entrar com código, ver as pessoas e os pedidos de oração, torcer e orar.',
+      },
+      sharing: {
+        label: 'Escrever nos círculos',
+        hint: 'Publicar pedidos de oração, criar círculos e desafios do círculo.',
+      },
+      challenges: {
+        label: 'Desafios com amigos',
+        hint: 'Convidar e aceitar convites. O grupo vê o nome da criança e o andamento do desafio.',
+      },
+    },
+    pinTitle: 'PIN do responsável',
+    pinBody:
+      'Crie um PIN de 6 números que a criança não conheça. Só com ele dá para liberar círculos e desafios com amigos. A data de nascimento serve só para conferir quem autoriza, e nós não a guardamos.',
+    birthLabel: 'Data de nascimento do responsável',
+    birthPick: 'Escolher a data',
+    pinNew: 'PIN (6 números)',
+    pinRepeat: 'Repita o PIN',
+    pinLabel: 'PIN do responsável',
+    pinCreate: 'Criar PIN',
+    save: 'Salvar',
+    saved: 'Salvo.',
+    forgotPin:
+      'Esqueceu o PIN? Escreva, do e-mail do responsável informado no cadastro, para o contato da política de privacidade.',
+    errors: {
+      birthRequired: 'Escolha a data de nascimento do responsável.',
+      pinLength: 'O PIN precisa ter 6 números.',
+      pinMismatch: 'Os dois PINs estão diferentes.',
+      not_allowed: 'Não foi possível criar o PIN com esses dados.',
+      wrong_pin: 'PIN incorreto.',
+      locked: 'Muitas tentativas. Espere 15 minutos e tente de novo.',
+      no_pin: 'Crie o PIN do responsável primeiro.',
+      pin_exists: 'Esta conta já tem um PIN.',
+      unknown: 'Não deu certo agora. Tente de novo.',
+    },
+    block: 'Bloquear',
+    unblock: 'Desbloquear',
+    blocked: 'pessoa bloqueada',
+    blockTitle: 'Bloquear {{name}}?',
+    blockBody:
+      'Vocês deixam de ver os pedidos e de receber avisos e convites um do outro. A pessoa não é avisada. Você pode desbloquear em Configurações.',
+    blockedTitle: 'Pessoas bloqueadas',
+    options: 'Opções para {{name}}',
+    reportPersonTitle: 'Denunciar {{name}}?',
+    actionError: 'Não deu certo agora. Tente de novo.',
+  },
   circles: {
     title: 'Círculos',
     intro:
@@ -722,6 +796,7 @@ export const pt = {
       invalid_code: 'Código não encontrado. Confira e tente de novo.',
       invalid_body: 'Escreva um pedido de até 280 letras.',
       circle_full: 'Este círculo já está cheio (12 pessoas).',
+      parental_control: 'O responsável precisa liberar isso no controle dos pais.',
       too_many_circles: 'Você já está em 5 círculos.',
       too_many_attempts: 'Muitas tentativas. Tente de novo em uma hora.',
       rate_limited: 'Você já publicou bastante hoje. Tente amanhã.',

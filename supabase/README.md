@@ -175,6 +175,9 @@ política de privacidade, agendada por pg_cron todo dia às 03:17 UTC). A `00038
 aspas curvas, crases e tokens nos relatórios de erro. Teste: `t34.sql`.
 A `00039_parental_consent.sql` guarda o consentimento dos pais para a faixa 'Criança' (`parental_consents`,
 `record_parental_consent`) e faz `complete_onboarding` recusar 'kid' sem ele. Teste: `t35.sql`.
+A `00040_child_safety_and_blocks.sql` cria o controle dos pais (`parental_controls`, PIN com hash, três chaves desligadas por
+padrão para 'kid', valendo por gatilho e por `is_circle_member`), impede a criança de trocar a própria faixa etária e cria o
+bloqueio de pessoas (`user_blocks`, `block_user`, `unblock_user`, `my_blocked_users`). Teste: `t36.sql`.
 A função de servidor `delete-account` (supabase/functions/delete-account) exclui a conta de quem chama; só a publique depois
 da 00036. O botão está em Configurações > Conta (src/features/account).
 Os cenários de teste (Postgres 16 local, sem tocar o projeto real) estão em `supabase/tests/`.

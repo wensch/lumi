@@ -60,7 +60,7 @@ Lumi is free and has no ads.
 
 - Categoria: Estilo de vida
 - E-mail de contato: o mesmo da política de privacidade (fica público na loja)
-- Política de privacidade: página `site/privacidade`, que precisa estar no ar
+- Política de privacidade: https://lumi.mawen.app/privacidade/
 - Anúncios: não. Compras no app: não.
 
 ## Imagens (`docs/loja/imagens`)
@@ -89,16 +89,17 @@ Rascunho a partir da política de privacidade e do código. Confira no Play Cons
 
 Faixa etária também é coletada. Crenças religiosas: o uso do app e os pedidos de oração podem revelar a religião da pessoa. Vale marcar "Crenças políticas ou religiosas".
 
-Exclusão de conta: a loja pede também um endereço na web. A política já explica como pedir por e-mail (seção 5).
+Exclusão de conta: a loja pede também um endereço na web. A política explica como pedir por e-mail (seção 5): https://lumi.mawen.app/privacidade/
 
 ## O que a loja exige e ainda falta
 
 1. **Site no ar: feito em 30/12/2026.** Política em https://lumi.mawen.app/privacidade/ (inglês em /privacy/) e termos em https://lumi.mawen.app/termos/ (inglês em /terms/). A pasta `site/` é publicada na Vercel à mão; push não publica.
-2. **Bloquear pessoas nos círculos.** A [regra de conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en) pede denúncia e bloqueio dentro do app. O Lumi tem denúncia, e o criador do círculo pode remover membros, mas um membro não consegue bloquear outro. Precisa de uma migration.
-3. **Recursos para crianças.** Decidido em 30/12/2026: o app sai com a faixa "Criança". A [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) então exige, antes do lançamento, lembrete de segurança online e controle de um adulto sobre os recursos sociais. O app ainda não tem esses recursos.
-4. **Pacote de loja (AAB) com chave própria.** O build atual é um APK assinado com a chave de teste. A versão da loja deve ser gerada **sem** `EXPO_PUBLIC_BUILD_NUMBER`: assim o aviso de "baixar nova versão" pelo GitHub some, porque na loja só a Play Store pode atualizar o app.
-5. **Nome do pacote.** `com.lumi.app` não pode mudar depois de publicado. Confirme no Play Console se está livre antes de fechar o nome.
-6. **Conta e teste.** Conta pessoal nova precisa de [12 testadores por 14 dias seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de ir para produção.
+2. **Bloquear e denunciar pessoas: pronto no código.** Nos círculos e nos desafios com amigos, como pede a [regra de conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en). Falta aplicar a migration 00040 no banco e testar no celular.
+3. **Recursos para crianças.** Decidido em 30/12/2026: o app sai com a faixa "Criança". A [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) então exige, antes do lançamento, lembrete de segurança online e controle de um adulto sobre os recursos sociais. Pronto no código (migration 00040): PIN do responsável, três chaves que começam desligadas e aviso de segurança antes do primeiro uso. Falta aplicar no banco e testar no celular. No Play Console, declare as faixas etárias atendidas e os recursos sociais na classificação de conteúdo.
+4. **Inteligência artificial e menores.** Os [termos do Gemini](https://ai.google.dev/gemini-api/terms) não permitem uso em app que menores de 18 anos provavelmente acessam. Decisão pendente: desligar a pergunta à IA na primeira versão.
+5. **Pacote de loja (AAB) com chave própria.** O build atual é um APK assinado com a chave de teste. A versão da loja deve ser gerada **sem** `EXPO_PUBLIC_BUILD_NUMBER`: assim o aviso de "baixar nova versão" pelo GitHub some, porque na loja só a Play Store pode atualizar o app.
+6. **Nome do pacote.** `com.lumi.app` não pode mudar depois de publicado. Confirme no Play Console se está livre antes de fechar o nome.
+7. **Conta e teste.** Conta pessoal nova precisa de [12 testadores por 14 dias seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de ir para produção.
 
 O app já compila para o Android 16 (API 36), [exigido para apps novos](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) desde 31/08/2026.
 
