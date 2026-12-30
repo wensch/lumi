@@ -1,6 +1,6 @@
 # Devocionais, lote 5 (textos do Mateus)
 
-150 devocionais do arquivo "150 Devocionais Diários", **publicados em português em 30/12/2026** por decisão do Mateus ("Os 150"), inclusive os 32 que eu tinha separado. A tradução para o inglês está em `supabase/seed-content-batch-5-en.sql`, ainda não publicada.
+150 devocionais do arquivo "150 Devocionais Diários", **publicados em português em 30/12/2026** por decisão do Mateus ("Os 150"), inclusive os 32 que eu tinha separado. A tradução para o inglês está em `supabase/seed-content-batch-5-en.sql`, publicada no mesmo dia.
 
 ## Os 32 que tratam de temas mais pesados
 

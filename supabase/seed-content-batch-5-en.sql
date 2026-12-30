@@ -1,7 +1,7 @@
 -- Lumi — lote 5 em inglês: tradução dos 150 devocionais do Mateus.
 --
 -- Rode depois de seed-content-batch-5.sql e seed-content-batch-5-separados.sql. Precisa da migration 00029.
--- SÓ RODE COM O OK DELE. Seguro repetir: não troca tradução que já existe.
+-- Publicado em 30/12/2026 com o ok dele. Seguro repetir: não troca tradução que já existe.
 
 insert into public.content_translations (content_id, language, title, body, application_text, challenge_text, prayer_text)
 select c.id, 'en', v.title, v.body, v.application_text, v.challenge_text, v.prayer_text
